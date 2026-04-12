@@ -1,0 +1,40 @@
+## .NET / C#
+
+# Build outputs
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio files
+.vs/
+*.userprefs
+
+# Rider files
+.idea/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Runtime & publish
+**/Properties/launchSettings.json
+publish/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Environment / secrets
+appsettings.Production.json
+*.env
+*.env.local
+secrets.json

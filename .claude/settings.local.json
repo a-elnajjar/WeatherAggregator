@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build:*)",
+      "Bash(dotnet clean:*)",
+      "Bash(dotnet add:*)",
+      "Bash(lsof -ti :5046 | xargs kill -9 2>/dev/null; lsof -ti :7238 | xargs kill -9 2>/dev/null; echo \"done\")",
+      "Bash(curl -s \"https://api.weather.gc.ca/collections/swob-realtime/items?bbox=-79.92,43.20,-78.92,44.20&f=json&limit=1&sortby=-date_tm\" | head -200)",
+      "Bash(curl -s \"https://api.weather.gc.ca/collections/swob-realtime/items?bbox=-79.92,43.20,-78.92,44.20&f=json&limit=1\" | python3 -m json.tool | head -60)",
+      "Bash(kill 32463)",
+      "WebFetch(domain:api.weather.gc.ca)",
+      "Bash(dotnet remove:*)",
+      "Bash(dotnet list:*)",
+      "Bash(ls /Users/a-elnajjar/Documents/SandBox/WeatherAggregator/*.md)"
+    ]
+  }
+}
