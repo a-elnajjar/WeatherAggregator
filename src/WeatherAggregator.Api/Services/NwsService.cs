@@ -4,17 +4,23 @@ using WeatherAggregator.DTOs.External;
 namespace WeatherAggregator;
 
 public class NwsService : INwsService
-{
+{  
+    //Mark: properties
+
     private readonly IHttpClientFactory factory;
     private readonly IMemoryCache cache;
     private readonly ILogger<NwsService> logger;
 
+
+    //Mark: constructor
     public NwsService(IHttpClientFactory factory, IMemoryCache cache, ILogger<NwsService> logger)
     {
         this.factory = factory;
         this.cache = cache;
         this.logger = logger;
     }
+
+    //Mark: methods
 
     public async Task<WeatherObservation?> GetCurrentAsync(double lat, double lon)
     {
@@ -72,6 +78,9 @@ public class NwsService : INwsService
         return obs;
     }
 
+    //Mark: private methods
+    //Helper to get day name for forecast periods
+    //NWS hourly forecast doesn't always include day names, so we generate them based on the current date
     private static string GetDayName(int index)
     {
         var day = DateTime.UtcNow.AddDays(index);
