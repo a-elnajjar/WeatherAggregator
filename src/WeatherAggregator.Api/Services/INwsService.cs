@@ -1,6 +1,6 @@
 namespace WeatherAggregator;
 
-public interface INwsService
+public interface INwsProvider
 {
     Task<WeatherObservation?> GetCurrentAsync(double lat, double lon);
 }

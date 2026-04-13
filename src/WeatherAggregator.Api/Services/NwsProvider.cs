@@ -3,17 +3,17 @@ using WeatherAggregator.DTOs.External;
 
 namespace WeatherAggregator;
 
-public class NwsService : INwsService
+public class NwsProvider : INwsProvider
 {  
     //Mark: properties
 
     private readonly IHttpClientFactory factory;
     private readonly IMemoryCache cache;
-    private readonly ILogger<NwsService> logger;
+    private readonly ILogger<NwsProvider> logger;
 
 
     //Mark: constructor
-    public NwsService(IHttpClientFactory factory, IMemoryCache cache, ILogger<NwsService> logger)
+    public NwsProvider(IHttpClientFactory factory, IMemoryCache cache, ILogger<NwsProvider> logger)
     {
         this.factory = factory;
         this.cache = cache;

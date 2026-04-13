@@ -10,7 +10,7 @@ builder.Services.AddHttpClient("NWS", client =>
 });
 
 builder.Services.AddMemoryCache();
-builder.Services.AddScoped<INwsService, NwsService>();
+builder.Services.AddScoped<INwsProvider, NwsProvider>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();

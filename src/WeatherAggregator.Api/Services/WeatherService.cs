@@ -5,13 +5,13 @@ namespace WeatherAggregator;
 public class WeatherService : IWeatherService
 {   
      //Mark: properties
-    private readonly INwsService _nws;
-    private readonly ILogger<WeatherService> _logger;
+    private readonly INwsProvider nws;
+    private readonly ILogger<WeatherService> logger;
     //Mark: constructor
-    public WeatherService(INwsService nws, ILogger<WeatherService> logger)
+    public WeatherService(INwsProvider nws, ILogger<WeatherService> logger)
     {
-        _nws = nws;
-        _logger = logger;
+        this.nws = nws;
+        this.logger = logger;
     }
 
     //Mark: methods
@@ -19,11 +19,11 @@ public class WeatherService : IWeatherService
     {
         try
         {
-            return await _nws.GetCurrentAsync(lat, lon);
+            return await nws.GetCurrentAsync(lat, lon);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to get weather for ({Lat}, {Lon})", lat, lon);
+            logger.LogError(ex, "Failed to get weather for ({Lat}, {Lon})", lat, lon);
             return null;
         }
     }
