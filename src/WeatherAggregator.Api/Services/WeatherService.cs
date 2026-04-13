@@ -1,34 +1,28 @@
-using  weatherAggregator;
+using Microsoft.Extensions.Logging;
 
-namespace WeatherAggregator.Api.Services;
+namespace WeatherAggregator;
 
 public class WeatherService : IWeatherService
 {
-    private readonly INwsService nws;
-    private  readonly ILogger<WeatherService> logger;
-    private readonly IHttpClientFactory factory;
-    private readonly IMemoryCache cache;
+    private readonly INwsService _nws;
+    private readonly ILogger<WeatherService> _logger;
 
-
-    public WeatherService(INwsService nws, ILogger<WeatherService> logger, IHttpClientFactory factory, IMemoryCache cache)
+    public WeatherService(INwsService nws, ILogger<WeatherService> logger)
     {
-        this.nws = nws;
-        this.factory = factory;
-        this.cache = cache;
-        this.logger = logger;
+        _nws = nws;
+        _logger = logger;
     }
 
-    public Task<WeatherObservation?> GetCurrentAsync(double lat, double lon)
+    public async Task<WeatherObservation?> GetCurrentAsync(double lat, double lon)
     {
         try
         {
-            var reault = nws.GetCurrentAsync(lat, lon);
-            return reault  ?? throw new Exception("NWS returned null");
+            return await _nws.GetCurrentAsync(lat, lon);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to get weather for ({Lat}, {Lon})", lat, lon);
-            return Task.FromResult<WeatherObservation?>(null);
+            _logger.LogError(ex, "Failed to get weather for ({Lat}, {Lon})", lat, lon);
+            return null;
         }
     }
 }

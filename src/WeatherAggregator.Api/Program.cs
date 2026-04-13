@@ -7,8 +7,7 @@ builder.Services.AddHttpClient("NWS", client =>
     client.BaseAddress = new Uri("https://api.weather.gov/");
     client.DefaultRequestHeaders.Add("User-Agent", "WeatherApp/1.0 (you@example.com)");
     client.DefaultRequestHeaders.Add("Accept", "application/geo+json");
-})
-.AddStandardResilienceHandler();
+});
 
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<INwsService, NwsService>();

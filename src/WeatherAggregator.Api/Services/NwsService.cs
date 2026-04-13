@@ -5,27 +5,27 @@ namespace WeatherAggregator;
 
 public class NwsService : INwsService
 {
-    private readonly IHttpClientFactory _factory;
-    private readonly IMemoryCache _cache;
-    private readonly ILogger<NwsService> _logger;
+    private readonly IHttpClientFactory factory;
+    private readonly IMemoryCache cache;
+    private readonly ILogger<NwsService> logger;
 
     public NwsService(IHttpClientFactory factory, IMemoryCache cache, ILogger<NwsService> logger)
     {
-        _factory = factory;
-        _cache = cache;
-        _logger = logger;
+        this.factory = factory;
+        this.cache = cache;
+        this.logger = logger;
     }
 
     public async Task<WeatherObservation?> GetCurrentAsync(double lat, double lon)
     {
         var cacheKey = $"nws-{lat:F2}-{lon:F2}";
-        if (_cache.TryGetValue(cacheKey, out WeatherObservation? cached))
+        if (cache.TryGetValue(cacheKey, out WeatherObservation? cached))
         {
-            _logger.LogInformation("NWS cache hit for ({Lat}, {Lon})", lat, lon);
+            logger.LogInformation("NWS cache hit for ({Lat}, {Lon})", lat, lon);
             return cached;
         }
 
-        var client = _factory.CreateClient("NWS");
+        var client = factory.CreateClient("NWS");
 
         //setup location 
         var point = await client.GetFromJsonAsync<NwsPointResponse>($"points/{lat:F4},{lon:F4}");
@@ -67,8 +67,8 @@ public class NwsService : INwsService
             Forecasts:     periods
         );
 
-        _logger.LogInformation("NWS data fetched for station {StationId}", stationId);
-        _cache.Set(cacheKey, obs, TimeSpan.FromMinutes(10));
+        logger.LogInformation("NWS data fetched for station {StationId}", stationId);
+        cache.Set(cacheKey, obs, TimeSpan.FromMinutes(10));
         return obs;
     }
 
