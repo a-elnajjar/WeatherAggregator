@@ -1,4 +1,4 @@
-namespace WeatherAggregator;
+namespace WeatherAggregator.Models;
 
 public record WeatherObservation(
     string Source,

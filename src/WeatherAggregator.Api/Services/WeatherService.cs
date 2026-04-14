@@ -1,7 +1,8 @@
 using Microsoft.Extensions.Logging;
 using WeatherAggregator.DTOs;
+using WeatherAggregator.Models;
 
-namespace WeatherAggregator;
+namespace WeatherAggregator.Services;
 
 public class WeatherService : IWeatherService
 {
@@ -21,7 +22,8 @@ public class WeatherService : IWeatherService
             var result = await nws.GetCurrentAsync(lat, lon);
             if (result is null)
                 return null;
-
+                
+            //TODO: CREATE MAPPER FOR THIS
             return new WeatherCurrentDto(
                 result.Source,
                 result.Location,
@@ -47,7 +49,7 @@ public class WeatherService : IWeatherService
             var result = await nws.GetCurrentAsync(lat, lon);
             if (result is null)
                 return null;
-
+            //TODO: CREATE MAPPER FOR THIS
 			ForecastPeriodDto[] periods = result.Forecasts.Select(f => new ForecastPeriodDto(
 					f.Name,
 					f.Temperature,
@@ -55,7 +57,7 @@ public class WeatherService : IWeatherService
 					f.WindDirection,
 					f.Description
 				)).ToArray();
-                
+
 			return new WeatherForecastDto(
                 result.Source,
                 result.Location,

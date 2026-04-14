@@ -1,7 +1,8 @@
 using Microsoft.Extensions.Caching.Memory;
 using WeatherAggregator.DTOs.External;
+using WeatherAggregator.Models;
 
-namespace WeatherAggregator;
+namespace WeatherAggregator.Services;
 
 public class NwsProvider : INwsProvider
 {  

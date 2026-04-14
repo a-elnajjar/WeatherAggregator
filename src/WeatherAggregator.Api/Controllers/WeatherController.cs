@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using WeatherAggregator.Services;
 
-namespace WeatherAggregator;
+namespace WeatherAggregator.Controllers;
 
 [ApiController]
 [Route("api/weather")]

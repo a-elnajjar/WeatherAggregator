@@ -1,4 +1,6 @@
-namespace WeatherAggregator;
+using WeatherAggregator.Models;
+
+namespace WeatherAggregator.Services;
 
 public interface INwsProvider
 {

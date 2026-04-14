@@ -1,6 +1,6 @@
 using WeatherAggregator.DTOs;
 
-namespace WeatherAggregator;
+namespace WeatherAggregator.Services;
 
 public interface IWeatherService
 {

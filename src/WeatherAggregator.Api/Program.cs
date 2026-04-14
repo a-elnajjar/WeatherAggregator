@@ -1,4 +1,4 @@
-using WeatherAggregator;
+using WeatherAggregator.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
