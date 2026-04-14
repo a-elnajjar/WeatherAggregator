@@ -39,4 +39,33 @@ public class WeatherService : IWeatherService
             return null;
         }
     }
+
+    public async Task<WeatherForecastDto?> GetForecastAsync(double lat, double lon)
+    {
+        try
+        {
+            var result = await nws.GetCurrentAsync(lat, lon);
+            if (result is null)
+                return null;
+
+			ForecastPeriodDto[] periods = result.Forecasts.Select(f => new ForecastPeriodDto(
+					f.Name,
+					f.Temperature,
+					f.WindSpeed,
+					f.WindDirection,
+					f.Description
+				)).ToArray();
+                
+			return new WeatherForecastDto(
+                result.Source,
+                result.Location,
+                periods
+            );
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to get weather for ({Lat}, {Lon})", lat, lon);
+            return null;
+        }
+    }
 }
