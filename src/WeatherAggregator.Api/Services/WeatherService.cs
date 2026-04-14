@@ -1,25 +1,37 @@
 using Microsoft.Extensions.Logging;
+using WeatherAggregator.DTOs;
 
 namespace WeatherAggregator;
 
 public class WeatherService : IWeatherService
-{   
-     //Mark: properties
+{
     private readonly INwsProvider nws;
     private readonly ILogger<WeatherService> logger;
-    //Mark: constructor
+
     public WeatherService(INwsProvider nws, ILogger<WeatherService> logger)
     {
         this.nws = nws;
         this.logger = logger;
     }
 
-    //Mark: methods
-    public async Task<WeatherObservation?> GetCurrentAsync(double lat, double lon)
+    public async Task<WeatherCurrentDto?> GetCurrentAsync(double lat, double lon)
     {
         try
         {
-            return await nws.GetCurrentAsync(lat, lon);
+            var result = await nws.GetCurrentAsync(lat, lon);
+            if (result is null)
+                return null;
+
+            return new WeatherCurrentDto(
+                result.Source,
+                result.Location,
+                result.Temperature,
+                result.WindSpeed,
+                result.WindDirection,
+                result.Humidity,
+                result.Description,
+                result.ObservedAt
+            );
         }
         catch (Exception ex)
         {

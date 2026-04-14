@@ -1,6 +1,8 @@
+using WeatherAggregator.DTOs;
+
 namespace WeatherAggregator;
 
 public interface IWeatherService
 {
-    Task<WeatherObservation?> GetCurrentAsync(double lat, double lon);
+    Task<WeatherCurrentDto?> GetCurrentAsync(double lat, double lon);
 }
