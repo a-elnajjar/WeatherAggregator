@@ -4,6 +4,6 @@ namespace WeatherAggregator.Services;
 
 public interface IWeatherService
 {
-    Task<WeatherCurrentDto?> GetCurrentAsync(double lat, double lon);
-    Task<WeatherForecastDto?> GetForecastAsync(double lat, double lon);
+    Task<WeatherCurrentDto?> GetCurrentAsync(string country, double lat, double lon);
+    Task<WeatherForecastDto?> GetForecastAsync(string country, double lat, double lon);
 }

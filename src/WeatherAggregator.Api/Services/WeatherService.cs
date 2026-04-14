@@ -7,15 +7,17 @@ namespace WeatherAggregator.Services;
 public class WeatherService : IWeatherService
 {
     private readonly INwsProvider nws;
+    private readonly IEnvCanadaProvider envCanada;
     private readonly ILogger<WeatherService> logger;
 
-    public WeatherService(INwsProvider nws, ILogger<WeatherService> logger)
+    public WeatherService(INwsProvider nws, IEnvCanadaProvider envCanada, ILogger<WeatherService> logger)
     {
         this.nws = nws;
+        this.envCanada = envCanada;
         this.logger = logger;
     }
 
-    public async Task<WeatherCurrentDto?> GetCurrentAsync(double lat, double lon)
+    public async Task<WeatherCurrentDto?> GetCurrentAsync(string country, double lat, double lon)
     {
         try
         {
@@ -42,7 +44,7 @@ public class WeatherService : IWeatherService
         }
     }
 
-    public async Task<WeatherForecastDto?> GetForecastAsync(double lat, double lon)
+    public async Task<WeatherForecastDto?> GetForecastAsync(string country, double lat, double lon)
     {
         try
         {

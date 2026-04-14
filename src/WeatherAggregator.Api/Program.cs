@@ -11,6 +11,7 @@ builder.Services.AddHttpClient("NWS", client =>
 
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<INwsProvider, NwsProvider>();
+builder.Services.AddScoped<IEnvCanadaProvider, EnvCanadaProvider>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
