@@ -21,7 +21,13 @@ public class WeatherService : IWeatherService
     {
         try
         {
-            var result = await nws.GetCurrentAsync(lat, lon);
+            //Todo add support for other countries and providers canada and us 
+            var result = country.ToLower() switch
+            {
+                "canada" => await envCanada.GetCurrentAsync(lat, lon),
+                "us" => await nws.GetCurrentAsync(lat, lon),
+                _ => null
+            };
             if (result is null)
                 return null;
                 
