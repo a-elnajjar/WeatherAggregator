@@ -16,25 +16,25 @@ internal class EcObservationFeature
 
 internal class EcObservationProperties
 {
-    [JsonPropertyName("station_name")]
+    [JsonPropertyName("stn_nam-value")]
     public string? StationName { get; set; }
 
-    [JsonPropertyName("air_temperature|value")]
+    [JsonPropertyName("air_temp")]
     public double? Temperature { get; set; }
 
-    [JsonPropertyName("wind_speed|value")]
+    [JsonPropertyName("avg_wnd_spd_10m_pst10mts")]
     public double? WindSpeed { get; set; }
 
-    [JsonPropertyName("wind_direction|value")]
+    [JsonPropertyName("avg_wnd_dir_10m_pst10mts")]
     public double? WindDirection { get; set; }
 
-    [JsonPropertyName("relative_humidity|value")]
+    [JsonPropertyName("rel_hum")]
     public double? RelativeHumidity { get; set; }
 
-    [JsonPropertyName("present_weather|value")]
+    [JsonPropertyName("present_weather")]
     public string? PresentWeather { get; set; }
 
-    [JsonPropertyName("date_tm|value")]
+    [JsonPropertyName("date_tm-value")]
     public string? ObservationTime { get; set; }
 }
 

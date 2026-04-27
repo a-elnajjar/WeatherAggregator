@@ -48,7 +48,7 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
             WindDirection: props.WindDirection?.ToString("F0"),
             Humidity:      props.RelativeHumidity,
             Description:   props.PresentWeather,
-            ObservedAt:    DateTime.UtcNow,
+            ObservedAt:    DateTime.TryParse(props.ObservationTime, out var dt) ? dt : DateTime.UtcNow,
             Forecasts:     []
         );
 
