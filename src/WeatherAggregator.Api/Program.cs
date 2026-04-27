@@ -10,6 +10,11 @@ builder.Services.AddHttpClient("NWS", client =>
 });
 
 builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient("EcCanada", client =>
+{
+    client.BaseAddress = new Uri("https://api.weather.gc.ca/");
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
 builder.Services.AddScoped<INwsProvider, NwsProvider>();
 builder.Services.AddScoped<IEnvCanadaProvider, EnvCanadaProvider>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();

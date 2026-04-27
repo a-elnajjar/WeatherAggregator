@@ -19,13 +19,10 @@ public class WeatherController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(country))
             return BadRequest("Country code is required");
-        if (!string.Equals(country, "US", StringComparison.OrdinalIgnoreCase))
-            return BadRequest("Only US locations are supported");
         if (!IsValidCoordinate(lat, lon))
             return BadRequest("Latitude must be between -90 and 90, longitude between -180 and 180");
-            
 
-        var result = await weather.GetCurrentAsync(lat, lon);
+        var result = await weather.GetCurrentAsync(country, lat, lon);
         if (result is null)
             return StatusCode(StatusCodes.Status503ServiceUnavailable, "Weather source unavailable");
 
@@ -37,12 +34,10 @@ public class WeatherController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(country))
             return BadRequest("Country code is required");
-        if (!string.Equals(country, "US", StringComparison.OrdinalIgnoreCase))
-            return BadRequest("Only US locations are supported");
         if (!IsValidCoordinate(lat, lon))
             return BadRequest("Latitude must be between -90 and 90, longitude between -180 and 180");
 
-        var result = await weather.GetForecastAsync(lat, lon);
+        var result = await weather.GetForecastAsync(country, lat, lon);
         if (result is null)
             return StatusCode(StatusCodes.Status503ServiceUnavailable, "Weather source unavailable");
 

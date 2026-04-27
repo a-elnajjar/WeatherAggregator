@@ -1,5 +1,8 @@
+using WeatherAggregator.Models;
 
-public interface IEnvCanadaProvider : IWeatherProvider<WeatherForecast>
+namespace WeatherAggregator.Services;
+
+public interface IEnvCanadaProvider : IWeatherProvider<WeatherObservation>
 {
-    Task<WeatherForecast?> GetForecastAsync(double lat, double lon);
+    Task<WeatherObservation?> GetCurrentAsync(double lat, double lon);
 }

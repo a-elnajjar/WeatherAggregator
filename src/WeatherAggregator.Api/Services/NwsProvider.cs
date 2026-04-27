@@ -79,6 +79,8 @@ public class NwsProvider : INwsProvider
         return obs;
     }
 
+    public Task<WeatherObservation?> GetWeatherAsync(double lat, double lon) => GetCurrentAsync(lat, lon);
+
     //Mark: private methods
     //Helper to get day name for forecast periods
     //NWS hourly forecast doesn't always include day names, so we generate them based on the current date
