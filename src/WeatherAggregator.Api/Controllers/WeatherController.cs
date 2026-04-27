@@ -23,6 +23,7 @@ public class WeatherController : ControllerBase
             return BadRequest("Only US locations are supported");
         if (!IsValidCoordinate(lat, lon))
             return BadRequest("Latitude must be between -90 and 90, longitude between -180 and 180");
+            
 
         var result = await weather.GetCurrentAsync(lat, lon);
         if (result is null)
