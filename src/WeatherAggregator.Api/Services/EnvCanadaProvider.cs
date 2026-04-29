@@ -7,6 +7,7 @@ namespace WeatherAggregator.Services;
 
 public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, ILogger<EnvCanadaProvider> logger) : IEnvCanadaProvider
 {
+    private readonly SemaphoreSlim fetchLock = new(1, 1);
     public async Task<WeatherObservation?> GetCurrentAsync(double lat, double lon)
     {
         var cacheKey = $"ec-{lat:F2}-{lon:F2}";
@@ -15,6 +16,15 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
             logger.LogInformation("EC Canada cache hit for ({Lat}, {Lon})", lat, lon);
             return cached;
         }
+
+        await fetchLock.WaitAsync();
+        try
+        {
+            if (cache.TryGetValue(cacheKey, out cached))
+            {
+                logger.LogInformation("EC Canada cache hit for ({Lat}, {Lon})", lat, lon);
+                return cached;
+            }
 
         var client = factory.CreateClient("EcCanada");
 
@@ -55,6 +65,11 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
         logger.LogInformation("EC Canada data fetched for station {Station}", obs.Location);
         cache.Set(cacheKey, obs, TimeSpan.FromMinutes(10));
         return obs;
+        }
+        finally
+        {
+            fetchLock.Release();
+        }
     }
 
     public Task<WeatherObservation?> GetWeatherAsync(double lat, double lon) => GetCurrentAsync(lat, lon);

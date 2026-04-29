@@ -11,6 +11,7 @@ public class NwsProvider : INwsProvider
     private readonly IHttpClientFactory factory;
     private readonly IMemoryCache cache;
     private readonly ILogger<NwsProvider> logger;
+    private readonly SemaphoreSlim fetchLock = new(1, 1);
 
 
     //Mark: constructor
@@ -31,6 +32,15 @@ public class NwsProvider : INwsProvider
             logger.LogInformation("NWS cache hit for ({Lat}, {Lon})", lat, lon);
             return cached;
         }
+
+        await fetchLock.WaitAsync();
+        try
+        {
+            if (cache.TryGetValue(cacheKey, out cached))
+            {
+                logger.LogInformation("NWS cache hit for ({Lat}, {Lon})", lat, lon);
+                return cached;
+            }
 
         var client = factory.CreateClient("NWS");
 
@@ -77,6 +87,11 @@ public class NwsProvider : INwsProvider
         logger.LogInformation("NWS data fetched for station {StationId}", stationId);
         cache.Set(cacheKey, obs, TimeSpan.FromMinutes(10));
         return obs;
+        }
+        finally
+        {
+            fetchLock.Release();
+        }
     }
 
     public Task<WeatherObservation?> GetWeatherAsync(double lat, double lon) => GetCurrentAsync(lat, lon);

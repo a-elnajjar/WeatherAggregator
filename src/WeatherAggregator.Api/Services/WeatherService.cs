@@ -21,10 +21,9 @@ public class WeatherService : IWeatherService
     {
         try
         {
-            //Todo add support for other countries and providers canada and us 
             var result = country.ToLower() switch
             {
-                "canada" => await envCanada.GetCurrentAsync(lat, lon),
+                "ca" => await envCanada.GetCurrentAsync(lat, lon),
                 "us" => await nws.GetCurrentAsync(lat, lon),
                 _ => null
             };
@@ -54,7 +53,12 @@ public class WeatherService : IWeatherService
     {
         try
         {
-            var result = await nws.GetCurrentAsync(lat, lon);
+            var result = country.ToLower() switch
+            {
+                "ca" or "canada" => await envCanada.GetCurrentAsync(lat, lon),
+                "us" or "usa" => await nws.GetCurrentAsync(lat, lon),
+                _ => null
+            };
             if (result is null)
                 return null;
             //TODO: CREATE MAPPER FOR THIS
