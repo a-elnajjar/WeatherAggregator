@@ -65,13 +65,13 @@ The version can also be specified via:
 
 ## Test Coordinates
 
-### Canada
+### Canada code "ca" upper or lower case works with the API, here are some coordinates for testing:
 
 - Ottawa: lat=45.4215, lon=-75.6972
 - Toronto: lat=43.6532, lon=-79.3832
 - Vancouver: lat=49.2827, lon=-123.1207
 
-### United States
+### United States code "us" upper or lower case works  with the API, but here are some coordinates for testing:
 
 - New York: lat=40.7128, lon=-74.0060
 - Los Angeles: lat=34.0522, lon=-118.2437
