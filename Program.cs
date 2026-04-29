@@ -39,7 +39,19 @@ builder.Services.AddApiVersioning(options =>
     options.GroupNameFormat = "'v'VVV";
     options.SubstituteApiVersionInUrl = true;
 });
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter("weather", limiter =>
+    {
+        limiter.PermitLimit = 30;           
+        limiter.Window = TimeSpan.FromMinutes(1); 
+        limiter.QueueProcessingOrder = System.Threading.RateLimiting.QueueProcessingOrder.OldestFirst;
+        limiter.QueueLimit = 5;            
+    });
 
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+});
+app.UseRateLimiter();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
