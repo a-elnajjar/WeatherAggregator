@@ -12,39 +12,56 @@ Simple ASP.NET Core API that aggregates weather data by coordinates.
 From the project root:
 
 ```bash
-dotnet run --launch-profile https
+dotnet run --project src/WeatherAggregator.Api --launch-profile http
 ```
 
 Expected listeners:
 
-- https://localhost:7238
-- http://localhost:5046
+- http://localhost:5171
+- https://localhost:7171 (https profile)
 
 ## API Endpoints
+
+All endpoints are versioned under `/api/v1/`.
+
+### Swagger UI
+
+```
+http://localhost:5171/swagger
+```
 
 ### Current Weather
 
 ```http
-GET /api/weather/current?lat={latitude}&lon={longitude}
+GET /api/v1/weather/current?country={country}&lat={latitude}&lon={longitude}
 ```
 
-Example:
+Examples:
 
 ```bash
-curl -k "https://localhost:7238/api/weather/current?lat=40.7128&lon=-74.006"
+curl "http://localhost:5171/api/v1/weather/current?country=ca&lat=43.65&lon=-79.38"
+curl "http://localhost:5171/api/v1/weather/current?country=us&lat=40.71&lon=-74.01"
 ```
 
 ### Forecast
 
 ```http
-GET /api/weather/forecast?lat={latitude}&lon={longitude}
+GET /api/v1/weather/forecast?country={country}&lat={latitude}&lon={longitude}
 ```
 
-Example:
+Examples:
 
 ```bash
-curl -k "https://localhost:7238/api/weather/forecast?lat=37.33233141&lon=-122.0312186"
+curl "http://localhost:5171/api/v1/weather/forecast?country=ca&lat=43.65&lon=-79.38"
+curl "http://localhost:5171/api/v1/weather/forecast?country=us&lat=40.71&lon=-74.01"
 ```
+
+### API Versioning
+
+The version can also be specified via:
+
+- **Query string:** `?api-version=1.0`
+- **Header:** `X-Api-Version: 1.0`
 
 ## Test Coordinates
 

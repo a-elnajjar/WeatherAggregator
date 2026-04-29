@@ -11,7 +11,8 @@
       "WebFetch(domain:api.weather.gc.ca)",
       "Bash(dotnet remove:*)",
       "Bash(dotnet list:*)",
-      "Bash(ls /Users/a-elnajjar/Documents/SandBox/WeatherAggregator/*.md)"
+      "Bash(ls /Users/a-elnajjar/Documents/SandBox/WeatherAggregator/*.md)",
+      "Bash(claude doctor:*)"
     ]
   }
 }
