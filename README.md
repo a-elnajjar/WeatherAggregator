@@ -39,8 +39,8 @@ GET /api/v1/weather/current?country={country}&lat={latitude}&lon={longitude}
 Examples:
 
 ```bash
-curl "http://localhost:5171/api/v1/weather/current?country=ca&lat=43.65&lon=-79.38"
-curl "http://localhost:5171/api/v1/weather/current?country=us&lat=40.71&lon=-74.01"
+curl "http://localhost:5171/api/weather/current?country=ca&lat=43.65&lon=-79.38"
+curl "http://localhost:5171/api/weather/current?country=us&lat=40.71&lon=-74.01"
 ```
 
 ### Forecast
@@ -52,8 +52,8 @@ GET /api/v1/weather/forecast?country={country}&lat={latitude}&lon={longitude}
 Examples:
 
 ```bash
-curl "http://localhost:5171/api/v1/weather/forecast?country=ca&lat=43.65&lon=-79.38"
-curl "http://localhost:5171/api/v1/weather/forecast?country=us&lat=40.71&lon=-74.01"
+curl "http://localhost:5171/api/weather/forecast?country=ca&lat=43.65&lon=-79.38"
+curl "http://localhost:5171/api/weather/forecast?country=us&lat=40.71&lon=-74.01"
 ```
 
 ### API Versioning
