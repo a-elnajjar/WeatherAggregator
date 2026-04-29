@@ -1,4 +1,7 @@
 using WeatherAggregator.Services;
+using Asp.Versioning;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +23,26 @@ builder.Services.AddSingleton<IEnvCanadaProvider, EnvCanadaProvider>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
+
+
+
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true; 
+
+    options.ApiVersionReader = ApiVersionReader.Combine(
+        new UrlSegmentApiVersionReader(),                    
+        new HeaderApiVersionReader("X-Api-Version"),        
+        new QueryStringApiVersionReader("api-version")      
+    );
+})
+.AddApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";      
+    options.SubstituteApiVersionInUrl = true; // needed for URL-segment versioning
+});
 
 var app = builder.Build();
 

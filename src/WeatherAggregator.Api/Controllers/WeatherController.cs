@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using WeatherAggregator.Services;
+using Asp.Versioning;
 
 namespace WeatherAggregator.Controllers;
 
 [ApiController]
-[Route("api/weather")]
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}/weather")]
 public class WeatherController : ControllerBase
 {
     private readonly IWeatherService weather;
