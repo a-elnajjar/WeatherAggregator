@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Launch WeatherAggregator API",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build solution",
+            "program": "${workspaceFolder}/src/WeatherAggregator.Api/bin/Debug/net8.0/WeatherAggregator.Api.dll",
+            "args": [],
+            "cwd": "${workspaceFolder}/src/WeatherAggregator.Api",
+            "stopAtEntry": false,
+            "env": {
+                "ASPNETCORE_ENVIRONMENT": "Development"
+            },
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+            }
+        }
+    ]
+}
