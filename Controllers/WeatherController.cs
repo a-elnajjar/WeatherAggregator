@@ -33,13 +33,16 @@ public class WeatherController : ControllerBase
     }
 
     [HttpGet("forecast")]
-    public async Task<IActionResult> GetForecast([FromQuery] double lat, [FromQuery] double lon)
+    public async Task<IActionResult> GetForecast([FromQuery] string country, [FromQuery] double lat, [FromQuery] double lon)
     {
+        if (string.IsNullOrWhiteSpace(country))
+            return BadRequest("country is required (e.g. ca, us)");
         if (!IsValidCoordinate(lat, lon))
             return BadRequest("Latitude must be between -90 and 90, longitude between -180 and 180");
 
-        var result = await _weather.GetCurrentAsync(lat, lon);
-        if (result == null) return NotFound("No forecast data available for the given coordinates");
+        var result = await _weather.GetForecastAsync(country, lat, lon);
+        if (result == null)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, "Weather source unavailable for the given country");
 
         var dto = new WeatherForecastDto(
             result.Source,

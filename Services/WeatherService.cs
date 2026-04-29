@@ -153,6 +153,24 @@ public class WeatherService : IWeatherService
             .ToList();
     }
 
+    public async Task<WeatherObservation?> GetForecastAsync(string country, double lat, double lon)
+    {
+        try
+        {
+            return country.ToLower() switch
+            {
+                "ca" or "canada" => await GetEnvCanadaAsync(lat, lon),
+                "us" or "usa"    => await GetNwsAsync(lat, lon),
+                _                => null
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to get forecast for ({Lat}, {Lon})", lat, lon);
+            return null;
+        }
+    }
+
     private static string GetDayName(int index)
     {
         var day = DateTime.UtcNow.AddDays(index);
