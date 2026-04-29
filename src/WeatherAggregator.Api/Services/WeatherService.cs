@@ -23,8 +23,8 @@ public class WeatherService : IWeatherService
         {
             var result = country.ToLower() switch
             {
-                "ca" => await envCanada.GetCurrentAsync(lat, lon),
-                "us" => await nws.GetCurrentAsync(lat, lon),
+                "ca" or "canada" => await envCanada.GetCurrentAsync(lat, lon),
+                "us" or "usa" => await nws.GetCurrentAsync(lat, lon),
                 _ => null
             };
             if (result is null)
