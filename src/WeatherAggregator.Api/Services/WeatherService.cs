@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using WeatherAggregator.DTOs;
-using WeatherAggregator.Models;
+using WeatherAggregator.Mappers;
 
 namespace WeatherAggregator.Services;
 
@@ -24,27 +24,14 @@ public class WeatherService : IWeatherService
             var result = country.ToLower() switch
             {
                 "ca" or "canada" => await envCanada.GetCurrentAsync(lat, lon),
-                "us" or "usa" => await nws.GetCurrentAsync(lat, lon),
-                _ => null
+                "us" or "usa"    => await nws.GetCurrentAsync(lat, lon),
+                _                => null
             };
-            if (result is null)
-                return null;
-                
-            //TODO: CREATE MAPPER FOR THIS
-            return new WeatherCurrentDto(
-                result.Source,
-                result.Location,
-                result.Temperature,
-                result.WindSpeed,
-                result.WindDirection,
-                result.Humidity,
-                result.Description,
-                result.ObservedAt
-            );
+            return result?.ToCurrentDto();
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to get weather for ({Lat}, {Lon})", lat, lon);
+            logger.LogError(ex, "Failed to get current weather for ({Lat}, {Lon})", lat, lon);
             return null;
         }
     }
@@ -55,30 +42,15 @@ public class WeatherService : IWeatherService
         {
             var result = country.ToLower() switch
             {
-                "ca" or "canada" => await envCanada.GetCurrentAsync(lat, lon),
-                "us" or "usa" => await nws.GetCurrentAsync(lat, lon),
-                _ => null
+                "ca" or "canada" => await envCanada.GetForecastAsync(lat, lon),
+                "us" or "usa"    => await nws.GetForecastAsync(lat, lon),
+                _                => null
             };
-            if (result is null)
-                return null;
-            //TODO: CREATE MAPPER FOR THIS
-			ForecastPeriodDto[] periods = result.Forecasts.Select(f => new ForecastPeriodDto(
-					f.Name,
-					f.Temperature,
-					f.WindSpeed,
-					f.WindDirection,
-					f.Description
-				)).ToArray();
-
-			return new WeatherForecastDto(
-                result.Source,
-                result.Location,
-                periods
-            );
+            return result?.ToForecastDto();
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to get weather for ({Lat}, {Lon})", lat, lon);
+            logger.LogError(ex, "Failed to get forecast for ({Lat}, {Lon})", lat, lon);
             return null;
         }
     }

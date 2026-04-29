@@ -2,13 +2,11 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Copy csproj and restore as a distinct layer (better caching)
-COPY ["WeatherAggregator.csproj", "./"]
-RUN dotnet restore "WeatherAggregator.csproj"
+COPY ["src/WeatherAggregator.Api/WeatherAggregator.Api.csproj", "src/WeatherAggregator.Api/"]
+RUN dotnet restore "src/WeatherAggregator.Api/WeatherAggregator.Api.csproj"
 
-# Copy everything else and build
 COPY . .
-RUN dotnet publish "WeatherAggregator.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "src/WeatherAggregator.Api/WeatherAggregator.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # ===== Runtime stage =====
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
@@ -19,4 +17,4 @@ EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
 
-ENTRYPOINT ["dotnet", "WeatherAggregator.dll"]
+ENTRYPOINT ["dotnet", "WeatherAggregator.Api.dll"]

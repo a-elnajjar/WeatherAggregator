@@ -2,7 +2,8 @@ using WeatherAggregator.Models;
 
 namespace WeatherAggregator.Services;
 
-public interface IWeatherProvider<T>
+public interface IWeatherProvider
 {
-    Task<T?> GetWeatherAsync(double lat, double lon);
+    Task<WeatherObservation?> GetCurrentAsync(double lat, double lon);
+    Task<WeatherObservation?> GetForecastAsync(double lat, double lon);
 }
