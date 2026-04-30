@@ -12,7 +12,14 @@
       "Bash(dotnet remove:*)",
       "Bash(dotnet list:*)",
       "Bash(ls /Users/a-elnajjar/Documents/SandBox/WeatherAggregator/*.md)",
-      "Bash(claude doctor:*)"
+      "Bash(claude doctor:*)",
+      "Bash(curl -s \"https://api.weather.gc.ca/collections/swob-realtime/items?bbox=-79.4832,43.5503,-79.2832,43.7503&limit=1\")",
+      "Bash(curl -s \"https://api.weather.gc.ca/collections/swob-realtime/items?limit=1&f=json&bbox=-79.8832,43.1532,-78.8832,44.1532\")",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); f=d['features'][0]['properties'] if d['features'] else {}; print\\('Features:', len\\(d['features']\\)\\); print\\('Keys sample:', list\\(f.keys\\(\\)\\)[:10] if f else 'none'\\)\")",
+      "Bash(dotnet run *)",
+      "Bash(curl -s \"http://localhost:5171/api/v1/weather/current?country=ca&lat=43.6532&lon=-79.3832\")",
+      "Bash(curl -v \"http://localhost:5171/api/v1/weather/current?country=ca&lat=43.6532&lon=-79.3832\")",
+      "Bash(kill %1)"
     ]
   }
 }

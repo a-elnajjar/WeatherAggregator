@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -sk \"https://localhost:7171/api/v1/weather/current?country=ca&lat=43.6532&lon=-79.3832\")"
+    ]
+  }
+}
