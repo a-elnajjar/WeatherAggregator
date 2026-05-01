@@ -1,5 +1,7 @@
 using WeatherAggregator.Services;
 using Asp.Versioning;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 
 
@@ -44,7 +46,25 @@ builder.Services.AddApiVersioning(options =>
     options.SubstituteApiVersionInUrl = true; // needed for URL-segment versioning
 });
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter("weather", limiterOptions =>
+    {
+        // max 100 requests
+        limiterOptions.PermitLimit = 100;
+        // per 1 minute
+        limiterOptions.Window = TimeSpan.FromMinutes(1);
+        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        // queue up to 50 excess requests
+        limiterOptions.QueueLimit = 50;
+    });
+
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+});
+
 var app = builder.Build();
+
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {

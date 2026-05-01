@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using WeatherAggregator.Services;
 using Asp.Versioning;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace WeatherAggregator.Controllers;
 
 [ApiController]
 [ApiVersion(1.0)]
+[EnableRateLimiting("weather")]
 [Route("api/v{version:apiVersion}/weather")]
 public class WeatherController : ControllerBase
 {
