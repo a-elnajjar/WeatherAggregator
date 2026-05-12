@@ -39,11 +39,21 @@ public class NwsProvider : INwsProvider
             var client = factory.CreateClient("NWS");
 
             var point = await client.GetFromJsonAsync<NwsPointResponse>($"points/{lat:F4},{lon:F4}");
-            var stationsUrl = point!.Properties.ObservationStations;
+            if (point is null)
+                {
+                    logger.LogWarning("NWS points response was null for ({Lat}, {Lon})", lat, lon);
+                    return null;
+                }
+            var stationsUrl = point.Properties.ObservationStations;
             var forecastUrl = point.Properties.ForecastHourly;
 
             var stations = await client.GetFromJsonAsync<NwsStationsResponse>(stationsUrl);
-            var stationId = stations!.Features[0].Properties.StationIdentifier;
+
+            if( stations is null ){
+                    logger.LogWarning("stations is null", stations);
+                    return null;
+            }
+            var stationId = stations.Features[0].Properties.StationIdentifier;
 
             var observation = await client.GetFromJsonAsync<NwsObservationResponse>(
                 $"stations/{stationId}/observations/latest");
