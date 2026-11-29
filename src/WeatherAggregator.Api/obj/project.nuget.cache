@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "HVZdmjHq3v8=",
+  "dgSpecHash": "GMd3JZ1Yers=",
   "success": true,
   "projectFilePath": "/Users/a-elnajjar/Documents/GitHub/WeatherAggregator/src/WeatherAggregator.Api/WeatherAggregator.Api.csproj",
   "expectedPackageFiles": [
@@ -14,7 +14,10 @@
     "/Users/a-elnajjar/.nuget/packages/swashbuckle.aspnetcore/6.6.2/swashbuckle.aspnetcore.6.6.2.nupkg.sha512",
     "/Users/a-elnajjar/.nuget/packages/swashbuckle.aspnetcore.swagger/6.6.2/swashbuckle.aspnetcore.swagger.6.6.2.nupkg.sha512",
     "/Users/a-elnajjar/.nuget/packages/swashbuckle.aspnetcore.swaggergen/6.6.2/swashbuckle.aspnetcore.swaggergen.6.6.2.nupkg.sha512",
-    "/Users/a-elnajjar/.nuget/packages/swashbuckle.aspnetcore.swaggerui/6.6.2/swashbuckle.aspnetcore.swaggerui.6.6.2.nupkg.sha512"
+    "/Users/a-elnajjar/.nuget/packages/swashbuckle.aspnetcore.swaggerui/6.6.2/swashbuckle.aspnetcore.swaggerui.6.6.2.nupkg.sha512",
+    "/Users/a-elnajjar/.nuget/packages/microsoft.netcore.app.ref/10.0.15/microsoft.netcore.app.ref.10.0.15.nupkg.sha512",
+    "/Users/a-elnajjar/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.15/microsoft.aspnetcore.app.ref.10.0.15.nupkg.sha512",
+    "/Users/a-elnajjar/.nuget/packages/microsoft.netcore.app.host.osx-arm64/10.0.15/microsoft.netcore.app.host.osx-arm64.10.0.15.nupkg.sha512"
   ],
   "logs": []
 }
