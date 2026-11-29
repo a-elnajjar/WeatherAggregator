@@ -77,3 +77,21 @@ The version can also be specified via:
 - Los Angeles: lat=34.0522, lon=-118.2437
 - San Jose: lat=37.33233141, lon=-122.0312186
 
+## To-Do
+
+### 1. Investigate missing US observations
+
+- [ ] Compare the raw weather.gov response with the backend's output.
+- [ ] Check parsing of temperature, humidity, and wind fields.
+- [ ] Keep genuinely unavailable values as `null`.
+
+### 2. Verify temperature units
+
+- [ ] Confirm units separately for current weather and forecasts from each provider.
+- [ ] Don't assume all responses are Celsius.
+
+### 3. Normalize temperatures in the backend
+
+- [ ] Convert Fahrenheit to Celsius where needed: `(°F − 32) × 5 / 9`.
+- [ ] Add an explicit `"temperatureUnit": "C"` field.
+- [ ] Apply this consistently to US and Canadian responses.
