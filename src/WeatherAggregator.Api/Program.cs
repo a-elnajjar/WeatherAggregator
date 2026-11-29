@@ -2,6 +2,10 @@ using WeatherAggregator.Services;
 using Asp.Versioning;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using Microsoft.Extensions.Options;
+using Swashbuckle.AspNetCore.SwaggerGen;
+using WeatherAggregator.Swagger;
+using WeatherAggregator.Versioning;
 
 
 
@@ -25,12 +29,13 @@ builder.Services.AddSingleton<IEnvCanadaProvider, EnvCanadaProvider>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
+builder.Services.AddTransient<IConfigureOptions<SwaggerGenOptions>, ConfigureSwaggerOptions>();
 
 
 
 builder.Services.AddApiVersioning(options =>
 {
-    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.DefaultApiVersion = ApiVersions.Default;
     options.AssumeDefaultVersionWhenUnspecified = true;
     options.ReportApiVersions = true; 
 
@@ -69,7 +74,15 @@ app.UseRateLimiter();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        // One entry per API version in the Swagger UI "Select a definition" dropdown, newest first
+        foreach (var description in app.DescribeApiVersions().OrderByDescending(d => d.ApiVersion))
+        {
+            options.SwaggerEndpoint($"/swagger/{description.GroupName}/swagger.json",
+                description.GroupName.ToUpperInvariant());
+        }
+    });
 }
 else
 {

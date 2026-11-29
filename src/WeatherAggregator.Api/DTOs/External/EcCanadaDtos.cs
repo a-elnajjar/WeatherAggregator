@@ -11,7 +11,14 @@ internal class EcObservationCollection
 
 internal class EcObservationFeature
 {
+    public EcPointGeometry? Geometry { get; set; }
     public EcObservationProperties Properties { get; set; } = new();
+}
+
+// GeoJSON point: coordinates are [lon, lat, (elevation)]
+internal class EcPointGeometry
+{
+    public List<double> Coordinates { get; set; } = new();
 }
 
 internal class EcObservationProperties
@@ -38,32 +45,66 @@ internal class EcObservationProperties
     public string? ObservationTime { get; set; }
 }
 
-// EC Canada GeoMet forecast
-// API: https://api.weather.gc.ca/collections/forecasts-regionaux/items
-internal class EcForecastCollection
+// EC Canada GeoMet City Page Weather (forecast)
+// API: https://api.weather.gc.ca/collections/citypageweather-realtime/items
+// Most values are bilingual objects: { "en": ..., "fr": ... }
+internal class EcLocalized<T>
 {
-    public List<EcForecastFeature> Features { get; set; } = new();
+    public T? En { get; set; }
 }
 
-internal class EcForecastFeature
+internal class EcLocalizedValue<T>
 {
-    public EcForecastProperties Properties { get; set; } = new();
+    public EcLocalized<T>? Value { get; set; }
 }
 
-internal class EcForecastProperties
+internal class EcCityPageCollection
 {
-    [JsonPropertyName("period_name")]
-    public string? PeriodName { get; set; }
+    public List<EcCityPageFeature> Features { get; set; } = new();
+}
 
-    [JsonPropertyName("temperature")]
-    public double? Temperature { get; set; }
+internal class EcCityPageFeature
+{
+    public EcPointGeometry? Geometry { get; set; }
+    public EcCityPageProperties Properties { get; set; } = new();
+}
 
-    [JsonPropertyName("wind_speed")]
-    public string? WindSpeed { get; set; }
+internal class EcCityPageProperties
+{
+    public EcLocalized<string>? Name { get; set; }
+    public EcForecastGroup? ForecastGroup { get; set; }
+}
 
-    [JsonPropertyName("wind_direction")]
-    public string? WindDirection { get; set; }
+internal class EcForecastGroup
+{
+    public List<EcForecast> Forecasts { get; set; } = new();
+}
 
-    [JsonPropertyName("summary")]
-    public string? Summary { get; set; }
+internal class EcForecast
+{
+    public EcForecastPeriodInfo? Period { get; set; }
+    public EcForecastTemperatures? Temperatures { get; set; }
+    public EcForecastWinds? Winds { get; set; }
+    public EcLocalized<string>? TextSummary { get; set; }
+}
+
+internal class EcForecastPeriodInfo
+{
+    public EcLocalized<string>? TextForecastName { get; set; }
+}
+
+internal class EcForecastTemperatures
+{
+    public List<EcLocalizedValue<double?>> Temperature { get; set; } = new();
+}
+
+internal class EcForecastWinds
+{
+    public List<EcForecastWindPeriod> Periods { get; set; } = new();
+}
+
+internal class EcForecastWindPeriod
+{
+    public EcLocalizedValue<double?>? Speed { get; set; }
+    public EcLocalized<string>? Direction { get; set; }
 }

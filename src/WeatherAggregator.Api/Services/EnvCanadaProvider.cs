@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Caching.Memory;
+using System.Globalization;
 using System.Net.Http.Json;
 using WeatherAggregator.DTOs.External;
 using WeatherAggregator.Models;
@@ -29,7 +30,9 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
 
             var client = factory.CreateClient("EcCanada");
             var bbox = $"{lon - 0.5:F4},{lat - 0.5:F4},{lon + 0.5:F4},{lat + 0.5:F4}";
-            var response = await client.GetAsync($"collections/swob-realtime/items?limit=1&f=json&bbox={bbox}");
+            // Newest first; without sortby the API returns arbitrary (often weeks-old) records.
+            var response = await client.GetAsync(
+                $"collections/swob-realtime/items?f=json&limit=100&sortby=-date_tm-value&bbox={bbox}");
 
             if (!response.IsSuccessStatusCode)
             {
@@ -46,7 +49,16 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
                 return null;
             }
 
-            var props = observations.Features[0].Properties;
+            // Records are newest first, so the first one per station is its latest observation.
+            // Pick the nearest station that actually reports a temperature.
+            var nearest = observations.Features
+                .Where(f => f.Properties.Temperature is not null)
+                .GroupBy(f => f.Properties.StationName)
+                .Select(g => g.First())
+                .OrderBy(f => DistanceSq(f.Geometry, lat, lon))
+                .FirstOrDefault() ?? observations.Features[0];
+
+            var props = nearest.Properties;
             var obs = new WeatherObservation(
                 Source:        "weather.gc.ca",
                 Location:      props.StationName ?? $"{lat:F4},{lon:F4}",
@@ -55,7 +67,8 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
                 WindDirection: props.WindDirection?.ToString("F0"),
                 Humidity:      props.RelativeHumidity,
                 Description:   props.PresentWeather,
-                ObservedAt:    DateTime.TryParse(props.ObservationTime, out var dt) ? dt : DateTime.UtcNow,
+                ObservedAt:    DateTime.TryParse(props.ObservationTime, CultureInfo.InvariantCulture,
+                                   DateTimeStyles.AdjustToUniversal, out var dt) ? dt : DateTime.UtcNow,
                 Forecasts:     []
             );
 
@@ -89,7 +102,7 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
 
             var client = factory.CreateClient("EcCanada");
             var bbox = $"{lon - 0.5:F4},{lat - 0.5:F4},{lon + 0.5:F4},{lat + 0.5:F4}";
-            var response = await client.GetAsync($"collections/forecasts-regionaux/items?limit=6&f=json&bbox={bbox}");
+            var response = await client.GetAsync($"collections/citypageweather-realtime/items?f=json&lang=en&bbox={bbox}");
 
             if (!response.IsSuccessStatusCode)
             {
@@ -99,24 +112,33 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
                 return null;
             }
 
-            var forecasts = await response.Content.ReadFromJsonAsync<EcForecastCollection>();
-            if (forecasts?.Features is null || forecasts.Features.Count == 0)
+            var cities = await response.Content.ReadFromJsonAsync<EcCityPageCollection>();
+            var city = cities?.Features
+                .Where(f => f.Properties.ForecastGroup?.Forecasts.Count > 0)
+                .OrderBy(f => DistanceSq(f.Geometry, lat, lon))
+                .FirstOrDefault();
+
+            if (city is null)
             {
                 logger.LogWarning("No EC Canada forecast found near ({Lat}, {Lon})", lat, lon);
                 return null;
             }
 
-            var periods = forecasts.Features.Select(f => new ForecastPeriod(
-                Name:          f.Properties.PeriodName ?? "Unknown",
-                Temperature:   f.Properties.Temperature,
-                WindSpeed:     f.Properties.WindSpeed,
-                WindDirection: f.Properties.WindDirection,
-                Description:   f.Properties.Summary
-            )).ToList();
+            var periods = city.Properties.ForecastGroup!.Forecasts.Take(6).Select(f =>
+            {
+                var wind = f.Winds?.Periods.FirstOrDefault();
+                return new ForecastPeriod(
+                    Name:          f.Period?.TextForecastName?.En ?? "Unknown",
+                    Temperature:   f.Temperatures?.Temperature.FirstOrDefault()?.Value?.En,
+                    WindSpeed:     wind?.Speed?.Value?.En is double spd ? $"{spd:F0} km/h" : null,
+                    WindDirection: wind?.Direction?.En,
+                    Description:   f.TextSummary?.En
+                );
+            }).ToList();
 
             var obs = new WeatherObservation(
                 Source:        "weather.gc.ca",
-                Location:      $"{lat:F4},{lon:F4}",
+                Location:      city.Properties.Name?.En ?? $"{lat:F4},{lon:F4}",
                 Temperature:   null,
                 WindSpeed:     null,
                 WindDirection: null,
@@ -126,7 +148,7 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
                 Forecasts:     periods
             );
 
-            logger.LogInformation("EC Canada forecast fetched for ({Lat}, {Lon})", lat, lon);
+            logger.LogInformation("EC Canada forecast fetched for {City}", obs.Location);
             cache.Set(cacheKey, obs, TimeSpan.FromMinutes(10));
             return obs;
         }
@@ -134,5 +156,16 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
         {
             fetchLock.Release();
         }
+    }
+
+    // Squared distance in degrees (lon scaled by cos(lat)) — good enough to rank nearby points.
+    private static double DistanceSq(EcPointGeometry? geometry, double lat, double lon)
+    {
+        if (geometry is null || geometry.Coordinates.Count < 2)
+            return double.MaxValue;
+
+        var dLon = (geometry.Coordinates[0] - lon) * Math.Cos(lat * Math.PI / 180);
+        var dLat = geometry.Coordinates[1] - lat;
+        return dLat * dLat + dLon * dLon;
     }
 }

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "dIezQvaKJAQ=",
+  "dgSpecHash": "SflaW+JYgwA=",
   "success": true,
   "projectFilePath": "/Users/a-elnajjar/Documents/GitHub/WeatherAggregator/tests/WeatherAggregator.Api.Tests/WeatherAggregator.Api.Tests.csproj",
   "expectedPackageFiles": [
@@ -32,9 +32,7 @@
     "/Users/a-elnajjar/.nuget/packages/xunit.core/2.5.3/xunit.core.2.5.3.nupkg.sha512",
     "/Users/a-elnajjar/.nuget/packages/xunit.extensibility.core/2.5.3/xunit.extensibility.core.2.5.3.nupkg.sha512",
     "/Users/a-elnajjar/.nuget/packages/xunit.extensibility.execution/2.5.3/xunit.extensibility.execution.2.5.3.nupkg.sha512",
-    "/Users/a-elnajjar/.nuget/packages/xunit.runner.visualstudio/2.5.3/xunit.runner.visualstudio.2.5.3.nupkg.sha512",
-    "/Users/a-elnajjar/.nuget/packages/microsoft.netcore.app.ref/10.0.15/microsoft.netcore.app.ref.10.0.15.nupkg.sha512",
-    "/Users/a-elnajjar/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.15/microsoft.aspnetcore.app.ref.10.0.15.nupkg.sha512"
+    "/Users/a-elnajjar/.nuget/packages/xunit.runner.visualstudio/2.5.3/xunit.runner.visualstudio.2.5.3.nupkg.sha512"
   ],
   "logs": []
 }
