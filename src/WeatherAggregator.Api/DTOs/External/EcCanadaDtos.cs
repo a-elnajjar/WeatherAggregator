@@ -29,6 +29,9 @@ internal class EcObservationProperties
     [JsonPropertyName("air_temp")]
     public double? Temperature { get; set; }
 
+    [JsonPropertyName("air_temp-uom")]
+    public string? TemperatureUnit { get; set; }
+
     [JsonPropertyName("avg_wnd_spd_10m_pst10mts")]
     public double? WindSpeed { get; set; }
 
@@ -56,6 +59,7 @@ internal class EcLocalized<T>
 internal class EcLocalizedValue<T>
 {
     public EcLocalized<T>? Value { get; set; }
+    public EcLocalized<string>? Units { get; set; }
 }
 
 internal class EcCityPageCollection

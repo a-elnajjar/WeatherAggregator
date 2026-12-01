@@ -5,7 +5,6 @@ Simple ASP.NET Core API that aggregates weather data by coordinates.
 ## Prerequisites
 
 - .NET SDK 10
-- macOS (for iOS Simulator steps)
 
 ## Run Locally
 
@@ -22,7 +21,8 @@ Expected listeners:
 
 ## API Endpoints
 
-All endpoints are versioned under `/api/v1/`.
+The current API version is `1.5`; include it in the URL. Country codes `us`,
+`usa`, `ca`, and `canada` are accepted case-insensitively.
 
 ### Swagger UI
 
@@ -33,35 +33,33 @@ http://localhost:5171/swagger
 ### Current Weather
 
 ```http
-GET /api/v1/weather/current?country={country}&lat={latitude}&lon={longitude}
+GET /api/v1.5/weather/current?country={country}&lat={latitude}&lon={longitude}
 ```
 
 Examples:
 
 ```bash
-curl "http://localhost:5171/api/weather/current?country=ca&lat=43.65&lon=-79.38"
-curl "http://localhost:5171/api/weather/current?country=us&lat=40.71&lon=-74.01"
+curl "http://localhost:5171/api/v1.5/weather/current?country=ca&lat=43.65&lon=-79.38"
+curl "http://localhost:5171/api/v1.5/weather/current?country=us&lat=40.71&lon=-74.01"
 ```
 
 ### Forecast
 
 ```http
-GET /api/v1/weather/forecast?country={country}&lat={latitude}&lon={longitude}
+GET /api/v1.5/weather/forecast?country={country}&lat={latitude}&lon={longitude}
 ```
 
 Examples:
 
 ```bash
-curl "http://localhost:5171/api/weather/forecast?country=ca&lat=43.65&lon=-79.38"
-curl "http://localhost:5171/api/weather/forecast?country=us&lat=40.71&lon=-74.01"
+curl "http://localhost:5171/api/v1.5/weather/forecast?country=ca&lat=43.65&lon=-79.38"
+curl "http://localhost:5171/api/v1.5/weather/forecast?country=us&lat=40.71&lon=-74.01"
 ```
 
-### API Versioning
+### Errors
 
-The version can also be specified via:
-
-- **Query string:** `?api-version=1.0`
-- **Header:** `X-Api-Version: 1.0`
+Missing country codes or out-of-range coordinates return HTTP 400. An
+unsupported country or unavailable weather source returns HTTP 503.
 
 ## Test Coordinates
 
@@ -77,21 +75,70 @@ The version can also be specified via:
 - Los Angeles: lat=34.0522, lon=-118.2437
 - San Jose: lat=37.33233141, lon=-122.0312186
 
-## To-Do
+## Weather data sources
 
-### 1. Investigate missing US observations
+The two providers retrieve station observations differently:
 
-- [ ] Compare the raw weather.gov response with the backend's output.
-- [ ] Check parsing of temperature, humidity, and wind fields.
-- [ ] Keep genuinely unavailable values as `null`.
+### United States: weather.gov
 
-### 2. Verify temperature units
+1. The provider requests point information for the coordinates. This contains
+   URLs for the station list and hourly forecast.
+2. The station list contains station identifiers, not their current weather.
+   The provider requests the latest observation for up to five stations, in
+   the order returned, and selects the first reporting a temperature. If none
+   reports one, it uses the first available observation.
+3. It also fetches the hourly forecast and returns up to six periods. The
+   current observation and forecast share one cached result.
 
-- [ ] Confirm units separately for current weather and forecasts from each provider.
-- [ ] Don't assume all responses are Celsius.
+The current response's `location` identifies the selected station. All current
+measurements come from that station; missing values are not filled from others.
+An upstream request failure can prevent the provider from checking later
+stations.
 
-### 3. Normalize temperatures in the backend
+### Canada: weather.gc.ca
 
-- [ ] Convert Fahrenheit to Celsius where needed: `(°F − 32) × 5 / 9`.
-- [ ] Add an explicit `"temperatureUnit": "C"` field.
-- [ ] Apply this consistently to US and Canadian responses.
+The provider requests current observation records for a bounding box around
+the coordinates, with up to 100 records sorted newest first. It selects a nearby
+station reporting temperature, using the newest temperature-reporting record
+per station among the returned records. If none reports temperature, it uses
+the first returned record. The current response's `location` is the station name
+when available.
+
+Canadian forecasts come from a separate city forecast request. The provider
+selects a nearby city with forecasts and returns up to six periods. Current
+observations and forecasts are cached separately.
+
+Both providers cache results for 10 minutes. Either source may omit individual
+measurements; unavailable values remain `null`.
+
+### Comparing a US observation
+
+For example, the New York coordinates can resolve to station `KNYC`. Compare
+the API's `location` and current-weather fields with the selected station's
+raw observation:
+
+```bash
+curl "http://localhost:5171/api/v1.5/weather/current?country=us&lat=40.7128&lon=-74.0060"
+curl -H "User-Agent: WeatherAggregator/1.0" "https://api.weather.gov/stations/KNYC/observations/latest"
+```
+
+Replace `KNYC` with the API's `location` if weather.gov selects another station.
+
+## Temperature units
+
+Current-weather and forecast temperatures are returned in degrees Celsius for
+both providers. Fahrenheit values from upstream are converted using
+`(°F - 32) × 5 / 9`; unavailable temperatures remain `null`. A temperature
+with missing or unsupported upstream unit metadata causes the request to fail
+rather than be reported in an unknown unit.
+
+The response does not currently include a separate temperature-unit field.
+Clients can convert Celsius for display according to user preferences:
+`°F = (°C × 9 / 5) + 32`. Wind values are not normalized by this temperature
+conversion.
+
+## Tests
+
+```bash
+dotnet test WeatherAggregator.sln
+```

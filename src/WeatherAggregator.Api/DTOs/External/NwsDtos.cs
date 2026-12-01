@@ -54,6 +54,7 @@ internal class NwsForecastPeriod
 {
     public string? Name { get; set; }
     public double? Temperature { get; set; }
+    public string? TemperatureUnit { get; set; }
     public string? WindSpeed { get; set; }
     public string? WindDirection { get; set; }
     public string? ShortForecast { get; set; }
@@ -62,4 +63,5 @@ internal class NwsForecastPeriod
 internal class NwsQuantitativeValue
 {
     public double? Value { get; set; }
+    public string? UnitCode { get; set; }
 }

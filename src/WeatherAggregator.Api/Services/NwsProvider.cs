@@ -53,18 +53,50 @@ public class NwsProvider : INwsProvider
                     logger.LogWarning("stations is null", stations);
                     return null;
             }
-            var stationId = stations.Features[0].Properties.StationIdentifier;
+            string? stationId = null;
+            NwsObservationProperties? obsProps = null;
 
-            var observation = await client.GetFromJsonAsync<NwsObservationResponse>(
-                $"stations/{stationId}/observations/latest");
-            var obsProps = observation!.Properties;
+            foreach (var station in stations.Features.Take(5))
+            {
+                var candidateId = station.Properties.StationIdentifier;
+                if (string.IsNullOrWhiteSpace(candidateId))
+                {
+                    logger.LogWarning("NWS station has no identifier");
+                    continue;
+                }
+
+                var observation = await client.GetFromJsonAsync<NwsObservationResponse>(
+                    $"stations/{Uri.EscapeDataString(candidateId)}/observations/latest");
+
+                if (observation?.Properties is null)
+                {
+                    logger.LogWarning("NWS observation was empty for station {StationId}", candidateId);
+                    continue;
+                }
+
+                // Keep the first observation as a fallback if none has temperature.
+                if (obsProps is null || observation.Properties.Temperature?.Value is not null)
+                {
+                    stationId = candidateId;
+                    obsProps = observation.Properties;
+                }
+
+                if (observation.Properties.Temperature?.Value is not null)
+                    break;
+            }
+
+            if (stationId is null || obsProps is null)
+            {
+                logger.LogWarning("No NWS observations found for ({Lat}, {Lon})", lat, lon);
+                return null;
+            }
 
             var forecast = await client.GetFromJsonAsync<NwsForecastResponse>(forecastUrl);
             var periods = forecast!.Properties.Periods
                 .Take(6)
                 .Select((p, i) => new ForecastPeriod(
                     Name:          string.IsNullOrEmpty(p.Name) ? GetDayName(i) : p.Name,
-                    Temperature:   p.Temperature,
+                    Temperature:   TemperatureConverter.ToCelsius(p.Temperature, p.TemperatureUnit),
                     WindSpeed:     p.WindSpeed,
                     WindDirection: p.WindDirection,
                     Description:   p.ShortForecast
@@ -74,7 +106,7 @@ public class NwsProvider : INwsProvider
             var obs = new WeatherObservation(
                 Source:        "weather.gov",
                 Location:      stationId,
-                Temperature:   obsProps.Temperature?.Value,
+                Temperature:   TemperatureConverter.ToCelsius(obsProps.Temperature?.Value, obsProps.Temperature?.UnitCode),
                 WindSpeed:     obsProps.WindSpeed?.Value?.ToString("F1"),
                 WindDirection: obsProps.WindDirection?.Value?.ToString("F0"),
                 Humidity:      obsProps.RelativeHumidity?.Value,

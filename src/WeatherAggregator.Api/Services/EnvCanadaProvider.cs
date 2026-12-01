@@ -62,7 +62,7 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
             var obs = new WeatherObservation(
                 Source:        "weather.gc.ca",
                 Location:      props.StationName ?? $"{lat:F4},{lon:F4}",
-                Temperature:   props.Temperature,
+                Temperature:   TemperatureConverter.ToCelsius(props.Temperature, props.TemperatureUnit),
                 WindSpeed:     props.WindSpeed?.ToString("F1"),
                 WindDirection: props.WindDirection?.ToString("F0"),
                 Humidity:      props.RelativeHumidity,
@@ -127,9 +127,10 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
             var periods = city.Properties.ForecastGroup!.Forecasts.Take(6).Select(f =>
             {
                 var wind = f.Winds?.Periods.FirstOrDefault();
+                var temperature = f.Temperatures?.Temperature.FirstOrDefault();
                 return new ForecastPeriod(
                     Name:          f.Period?.TextForecastName?.En ?? "Unknown",
-                    Temperature:   f.Temperatures?.Temperature.FirstOrDefault()?.Value?.En,
+                    Temperature:   TemperatureConverter.ToCelsius(temperature?.Value?.En, temperature?.Units?.En),
                     WindSpeed:     wind?.Speed?.Value?.En is double spd ? $"{spd:F0} km/h" : null,
                     WindDirection: wind?.Direction?.En,
                     Description:   f.TextSummary?.En
