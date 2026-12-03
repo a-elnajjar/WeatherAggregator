@@ -37,8 +37,8 @@ public class NwsCurrentWeatherTests
         Assert.Equal("KNYC", result.Location);
         Assert.Equal(21.3, result.Temperature);
         Assert.Equal(0, result.Humidity);
-        Assert.Equal(12.5.ToString("F1", CultureInfo.CurrentCulture), result.WindSpeed);
-        Assert.Equal(270.0.ToString("F0", CultureInfo.CurrentCulture), result.WindDirection);
+        Assert.Equal(12.5, result.WindSpeed);
+        Assert.Equal(270, result.WindDirection);
         Assert.Equal("Clear", result.Description);
     }
 

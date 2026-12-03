@@ -4,8 +4,8 @@ public record WeatherObservation(
     string Source,
     string Location,
     double? Temperature,
-    string? WindSpeed,
-    string? WindDirection,
+    double? WindSpeed,
+    double? WindDirection,
     double? Humidity,
     string? Description,
     DateTime ObservedAt,
@@ -15,7 +15,7 @@ public record WeatherObservation(
 public record ForecastPeriod(
     string Name,
     double? Temperature,
-    string? WindSpeed,
-    string? WindDirection,
+    double? WindSpeed,
+    double? WindDirection,
     string? Description
 );

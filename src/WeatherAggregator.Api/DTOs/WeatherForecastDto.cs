@@ -3,8 +3,8 @@ namespace WeatherAggregator.DTOs;
 public record ForecastPeriodDto(
     string Name,
     double? Temperature,
-    string? WindSpeed,
-    string? WindDirection,
+    double? WindSpeed,
+    double? WindDirection,
     string? Description
 );
 

@@ -9,6 +9,7 @@ internal class NwsPointProperties
 {
     public string ObservationStations { get; set; } = string.Empty;
     public string ForecastHourly { get; set; } = string.Empty;
+    public string? ForecastZone { get; set; }
 }
 
 internal class NwsStationsResponse
@@ -31,8 +32,29 @@ internal class NwsObservationResponse
     public NwsObservationProperties Properties { get; set; } = new();
 }
 
+internal class NwsObservationCollection
+{
+    public List<NwsObservationFeature> Features { get; set; } = new();
+}
+
+internal class NwsObservationFeature
+{
+    public NwsPointGeometry? Geometry { get; set; }
+    public NwsObservationProperties Properties { get; set; } = new();
+}
+
+internal class NwsPointGeometry
+{
+    // GeoJSON order: [lon, lat]
+    public List<double> Coordinates { get; set; } = new();
+}
+
 internal class NwsObservationProperties
 {
+    public string? StationId { get; set; }
+    public string? StationName { get; set; }
+    public DateTimeOffset? Timestamp { get; set; }
+    public string? RawMessage { get; set; }
     public NwsQuantitativeValue? Temperature { get; set; }
     public NwsQuantitativeValue? WindSpeed { get; set; }
     public NwsQuantitativeValue? WindDirection { get; set; }

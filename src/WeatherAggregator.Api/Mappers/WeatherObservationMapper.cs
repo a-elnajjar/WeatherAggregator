@@ -12,7 +12,7 @@ internal static class WeatherObservationMapper
         obs.WindSpeed,
         obs.WindDirection,
         obs.Humidity,
-        obs.Description,
+        NullIfBlank(obs.Description),
         obs.ObservedAt
     );
 
@@ -24,7 +24,11 @@ internal static class WeatherObservationMapper
             f.Temperature,
             f.WindSpeed,
             f.WindDirection,
-            f.Description
+            NullIfBlank(f.Description)
         )).ToArray()
     );
+
+    // Upstream sometimes sends "" for a missing description; expose it as null.
+    private static string? NullIfBlank(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value;
 }

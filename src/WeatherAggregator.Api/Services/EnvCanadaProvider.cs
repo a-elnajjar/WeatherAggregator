@@ -63,8 +63,8 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
                 Source:        "weather.gc.ca",
                 Location:      props.StationName ?? $"{lat:F4},{lon:F4}",
                 Temperature:   TemperatureConverter.ToCelsius(props.Temperature, props.TemperatureUnit),
-                WindSpeed:     props.WindSpeed?.ToString("F1"),
-                WindDirection: props.WindDirection?.ToString("F0"),
+                WindSpeed:     props.WindSpeed, // SWOB reports km/h
+                WindDirection: WindSpeedConverter.DirectionOrNullIfCalm(props.WindSpeed, props.WindDirection),
                 Humidity:      props.RelativeHumidity,
                 Description:   props.PresentWeather,
                 ObservedAt:    DateTime.TryParse(props.ObservationTime, CultureInfo.InvariantCulture,
@@ -131,8 +131,8 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, I
                 return new ForecastPeriod(
                     Name:          f.Period?.TextForecastName?.En ?? "Unknown",
                     Temperature:   TemperatureConverter.ToCelsius(temperature?.Value?.En, temperature?.Units?.En),
-                    WindSpeed:     wind?.Speed?.Value?.En is double spd ? $"{spd:F0} km/h" : null,
-                    WindDirection: wind?.Direction?.En,
+                    WindSpeed:     wind?.Speed?.Value?.En, // km/h
+                    WindDirection: WindSpeedConverter.CompassToDegrees(wind?.Direction?.En),
                     Description:   f.TextSummary?.En
                 );
             }).ToList();
