@@ -21,7 +21,7 @@ Expected listeners:
 
 ## API Endpoints
 
-The current API version is `1.5`; include it in the URL. Country codes `us`,
+The current API version is `1`; include it in the URL. Country codes `us`,
 `usa`, `ca`, and `canada` are accepted case-insensitively.
 
 ### Swagger UI
@@ -33,27 +33,27 @@ http://localhost:5171/swagger
 ### Current Weather
 
 ```http
-GET /api/v1.5/weather/current?country={country}&lat={latitude}&lon={longitude}
+GET /api/v1/weather/current?country={country}&lat={latitude}&lon={longitude}
 ```
 
 Examples:
 
 ```bash
-curl "http://localhost:5171/api/v1.5/weather/current?country=ca&lat=43.65&lon=-79.38"
-curl "http://localhost:5171/api/v1.5/weather/current?country=us&lat=40.71&lon=-74.01"
+curl "http://localhost:5171/api/v1/weather/current?country=ca&lat=43.65&lon=-79.38"
+curl "http://localhost:5171/api/v1/weather/current?country=us&lat=40.71&lon=-74.01"
 ```
 
 ### Forecast
 
 ```http
-GET /api/v1.5/weather/forecast?country={country}&lat={latitude}&lon={longitude}
+GET /api/v1/weather/forecast?country={country}&lat={latitude}&lon={longitude}
 ```
 
 Examples:
 
 ```bash
-curl "http://localhost:5171/api/v1.5/weather/forecast?country=ca&lat=43.65&lon=-79.38"
-curl "http://localhost:5171/api/v1.5/weather/forecast?country=us&lat=40.71&lon=-74.01"
+curl "http://localhost:5171/api/v1/weather/forecast?country=ca&lat=43.65&lon=-79.38"
+curl "http://localhost:5171/api/v1/weather/forecast?country=us&lat=40.71&lon=-74.01"
 ```
 
 ### Errors
@@ -118,7 +118,7 @@ the API's `location` and current-weather fields with the selected station's
 raw observation:
 
 ```bash
-curl "http://localhost:5171/api/v1.5/weather/current?country=us&lat=40.7128&lon=-74.0060"
+curl "http://localhost:5171/api/v1/weather/current?country=us&lat=40.7128&lon=-74.0060"
 curl -H "User-Agent: WeatherAggregator/1.0" "https://api.weather.gov/stations/KNYC/observations/latest"
 ```
 

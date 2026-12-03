@@ -7,7 +7,7 @@ using WeatherAggregator.Versioning;
 namespace WeatherAggregator.Controllers;
 
 [ApiController]
-[ApiVersion(ApiVersions.V1_5)]
+[ApiVersion(ApiVersions.V1)]
 [EnableRateLimiting("weather")]
 [Route("api/v{version:apiVersion}/weather")]
 public class WeatherController : ControllerBase

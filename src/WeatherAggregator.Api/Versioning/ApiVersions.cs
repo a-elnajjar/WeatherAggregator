@@ -9,8 +9,8 @@ namespace WeatherAggregator.Versioning;
 // To change default:  point Default at the new version.
 public static class ApiVersions
 {
-    public const double V1_5 = 1.5;
+    public const double V1 = 1.0;
 
     /// <summary>Version assumed when a request doesn't specify one.</summary>
-    public static readonly ApiVersion Default = new(V1_5);
+    public static readonly ApiVersion Default = new(V1);
 }
