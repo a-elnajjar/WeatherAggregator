@@ -53,13 +53,13 @@ public class NwsProvider : INwsProvider
             }
             catch
             {
-                backOff.RecordFailure(Source, lat, lon);
+                backOff.RecordLookupFailure(Source, lat, lon);
                 throw;
             }
 
             if (obs is null)
             {
-                backOff.RecordFailure(Source, lat, lon);
+                backOff.RecordLookupFailure(Source, lat, lon);
                 return null;
             }
 

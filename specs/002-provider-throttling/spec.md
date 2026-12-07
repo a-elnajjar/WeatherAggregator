@@ -8,6 +8,14 @@
 
 **Input**: User description: "Respect weather source throttling (User Story 2 of the upstream back-off feature). When a weather source tells the API to slow down, for example by rate-limiting it and stating how long to wait, the API pauses all calls to that source for at least the requested time. Ignoring throttling can get the API blocked, turning a short slowdown into a long outage."
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: While a weather source is paused, should clients whose location already has a cached result still receive that cached result? → A: Yes, serve cached results during a pause, as feature 001 does.
+- Q: Which responses from the weather source should the API treat as a "slow down" signal? → A: Only HTTP 429 and HTTP 503 with a Retry-After header.
+- Q: When a source gives no usable wait time, should the pause use the feature 001 default of 30 seconds, doubling with each repeat, or a flat 30 seconds every time? → A: Start at 30 seconds and double with each consecutive throttle of that source, capped at the 5-minute maximum.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Respect provider throttling (Priority: P1)
@@ -35,8 +43,8 @@ As the operator of the API, when a weather source tells us to slow down and stat
 ### Functional Requirements
 
 - **FR-001**: When a source states how long to wait, the system MUST NOT contact that source until that time has passed, up to the configured maximum.
-- **FR-002**: When a throttling answer has a missing or invalid wait time, the system MUST use the default cooldown defined in feature 001.
-- **FR-003**: While a source is paused, the system MUST answer client requests for that source with the "source unavailable" response immediately, and include the remaining wait when known.
+- **FR-002**: When a throttling answer has a missing or invalid wait time, the system MUST pause the whole source for 30 seconds, doubling with each consecutive throttling answer from that source, up to the 5-minute maximum. The count resets after a successful call to that source.
+- **FR-003**: While a source is paused, the system MUST answer client requests for that source with the "source unavailable" response immediately, and include the remaining wait when known. Requests for a location with a cached result MUST still receive that cached result, within its normal 10-minute lifetime (feature 001 FR-006).
 - **FR-004**: After the pause ends, the next client request for that source MUST contact the source again.
 - **FR-005**: A pause MUST apply to the whole source, not to a single location, and MUST NOT affect the other source.
 - **FR-006**: The system MUST log each pause start and end, with the source and the wait applied.
@@ -56,7 +64,7 @@ As the operator of the API, when a weather source tells us to slow down and stat
 
 ## Assumptions
 
-- The throttling signal is the standard "too many requests" answer, with an optional stated wait time.
+- The throttling signal is an HTTP 429 "too many requests" answer, or an HTTP 503 answer that carries a Retry-After header. The stated wait is taken from Retry-After when present and valid.
 - Defaults and the maximum wait come from feature 001 and are adjustable through the same configuration.
 - Scope is limited to User Story 2. Retries (feature 003), recovery probing (004), and per-location isolation (005) are out of scope.
 - The planning step decides how the pause is built.

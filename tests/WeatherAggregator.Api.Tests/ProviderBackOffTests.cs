@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
@@ -94,20 +95,85 @@ public class ProviderBackOffTests
         Assert.True(handler.Calls <= 3, $"Expected at most 3 upstream calls, got {handler.Calls}");
     }
 
+    [Theory]
+    [InlineData(true)]  // NWS throws on a 429
+    [InlineData(false)] // EC Canada returns null on a 429
+    public async Task ThrottledLookup_PausesTheSource_ForEveryLocation(bool nws)
+    {
+        var handler = new ScriptedHandler { Respond = (_, _) => Task.FromResult(Throttled(60)) };
+        var h = Build(handler);
+        Func<double, double, Task<WeatherObservation?>> get = nws ? h.Nws.GetCurrentAsync : h.Ec.GetCurrentAsync;
+
+        var first = await Assert.ThrowsAsync<SourceCoolingDownException>(() => get(Lat, Lon));
+        Assert.InRange(first.RemainingSeconds, 55, 60); // becomes Retry-After on the 503
+
+        await Assert.ThrowsAsync<SourceCoolingDownException>(() => get(Lat + 1, Lon + 1));
+        Assert.Equal(1, handler.Calls);
+    }
+
+    [Fact]
+    public async Task CachedResult_IsServed_WhileTheSourceIsPaused()
+    {
+        var handler = new ScriptedHandler();
+        var h = Build(handler);
+        var cached = new WeatherObservation(
+            "weather.gc.ca", "Toronto", 5.0, null, null, null, null, DateTime.UtcNow, []);
+        h.Cache.Set(FormattableString.Invariant($"ec-current-{Lat:F2}-{Lon:F2}"), cached);
+        h.BackOff.RecordSourceThrottle("weather.gc.ca", null);
+
+        Assert.Same(cached, await h.Ec.GetCurrentAsync(Lat, Lon));
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Fact]
+    public async Task PauseOnOneSource_DoesNotBlockTheOther()
+    {
+        var handler = new ScriptedHandler();
+        var h = Build(handler);
+        h.BackOff.RecordSourceThrottle("weather.gc.ca", null);
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => h.Nws.GetCurrentAsync(Lat, Lon));
+
+        Assert.Equal(1, handler.Calls);
+    }
+
+    [Fact]
+    public async Task AfterThePause_TheNextRequestReachesTheSource()
+    {
+        var time = new ManualTimeProvider();
+        var handler = new ScriptedHandler { Respond = (_, _) => Task.FromResult(Throttled(60)) };
+        var h = Build(handler, time: time);
+        await Assert.ThrowsAsync<SourceCoolingDownException>(() => h.Ec.GetCurrentAsync(Lat, Lon));
+
+        time.Advance(TimeSpan.FromSeconds(61));
+        await Assert.ThrowsAsync<SourceCoolingDownException>(() => h.Ec.GetCurrentAsync(Lat, Lon));
+
+        Assert.Equal(2, handler.Calls); // the throttled lookup left no location cooldown behind
+    }
+
+    private static HttpResponseMessage Throttled(int seconds)
+    {
+        var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+        response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(seconds));
+        return response;
+    }
+
     private static HttpResponseMessage Json(string body) =>
         new(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
-    private static Harness Build(ScriptedHandler handler, int timeoutSeconds = 10)
+    private static Harness Build(ScriptedHandler handler, int timeoutSeconds = 10, TimeProvider? time = null)
     {
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddMemoryCache();
-        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton(time ?? TimeProvider.System);
         services.Configure<UpstreamBackOffOptions>(o => o.CallTimeoutSeconds = timeoutSeconds);
         services.AddSingleton<UpstreamBackOff>();
         services.AddHttpClient("NWS", c => c.BaseAddress = new Uri("https://api.weather.gov/"))
+            .AddHttpMessageHandler(sp => new ThrottleSignalHandler(sp.GetRequiredService<UpstreamBackOff>(), "weather.gov"))
             .ConfigurePrimaryHttpMessageHandler(() => handler);
         services.AddHttpClient("EcCanada", c => c.BaseAddress = new Uri("https://api.weather.gc.ca/"))
+            .AddHttpMessageHandler(sp => new ThrottleSignalHandler(sp.GetRequiredService<UpstreamBackOff>(), "weather.gc.ca"))
             .ConfigurePrimaryHttpMessageHandler(() => handler);
         services.AddSingleton<NwsProvider>();
         services.AddSingleton<EnvCanadaProvider>();

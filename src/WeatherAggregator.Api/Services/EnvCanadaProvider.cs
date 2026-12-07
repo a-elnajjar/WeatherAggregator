@@ -44,13 +44,13 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, U
             }
             catch
             {
-                backOff.RecordFailure(Source, lat, lon);
+                backOff.RecordLookupFailure(Source, lat, lon);
                 throw;
             }
 
             if (obs is null)
             {
-                backOff.RecordFailure(Source, lat, lon);
+                backOff.RecordLookupFailure(Source, lat, lon);
                 return null;
             }
 
@@ -95,13 +95,13 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, U
             }
             catch
             {
-                backOff.RecordFailure(Source, lat, lon);
+                backOff.RecordLookupFailure(Source, lat, lon);
                 throw;
             }
 
             if (obs is null)
             {
-                backOff.RecordFailure(Source, lat, lon);
+                backOff.RecordLookupFailure(Source, lat, lon);
                 return null;
             }
 

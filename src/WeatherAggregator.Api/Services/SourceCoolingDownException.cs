@@ -1,13 +1,13 @@
 namespace WeatherAggregator.Services;
 
 /// <summary>
-/// Thrown when a location is in back-off cooldown for a source. Carries the time left before
-/// the next lookup is allowed (data-model.md "Cooldown exception").
+/// Thrown when a location is in back-off cooldown for a source, or the whole source is paused after
+/// throttling. Carries the time left before the next lookup is allowed (data-model.md "Cooldown exception").
 /// </summary>
 public sealed class SourceCoolingDownException : Exception
 {
     public SourceCoolingDownException(double remainingSeconds)
-        : base("Weather source is cooling down for this location.")
+        : base("Weather source is cooling down.")
     {
         RemainingSeconds = remainingSeconds;
     }
