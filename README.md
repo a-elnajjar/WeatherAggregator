@@ -61,6 +61,26 @@ curl "http://localhost:5171/api/v1/weather/forecast?country=us&lat=40.71&lon=-74
 Missing country codes or out-of-range coordinates return HTTP 400. An
 unsupported country or unavailable weather source returns HTTP 503.
 
+When a weather source is failing or slow for a location, the API stops calling it
+for that location for a cooldown period. Requests during the cooldown return HTTP 503
+immediately, with a `Retry-After` header giving the number of seconds to wait (whole
+seconds, at least 1). Cached results are still served during an outage.
+
+### Upstream back-off settings
+
+The limits live in the `UpstreamBackOff` section of `appsettings.json`. They can be
+overridden without code changes, for example with `UpstreamBackOff__CooldownMaxSeconds=60`.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `CallTimeoutSeconds` | 10 | Time limit for one upstream lookup (all calls for that lookup) |
+| `CooldownStartSeconds` | 30 | Cooldown after the first failure; doubles with each consecutive failure |
+| `CooldownMaxSeconds` | 300 | Upper limit for any cooldown. Must be at least `CooldownStartSeconds` |
+
+Invalid values stop the application at startup with an error naming the setting.
+A failure is a lookup that errors, exceeds the time limit, or returns no data. A
+successful lookup clears the cooldown for that location.
+
 ## Test Coordinates
 
 ### Canada code "ca" upper or lower case works with the API, here are some coordinates for testing:

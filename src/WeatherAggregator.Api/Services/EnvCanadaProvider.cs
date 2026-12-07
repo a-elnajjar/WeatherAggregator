@@ -73,6 +73,9 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, U
             return cached;
         }
 
+        // Fast path: a cooling-down location answers without waiting on the lock (SC-002).
+        backOff.ThrowIfCoolingDown(Source, lat, lon);
+
         await fetchLock.WaitAsync();
         try
         {
@@ -170,63 +173,57 @@ public class EnvCanadaProvider(IHttpClientFactory factory, IMemoryCache cache, U
         using var budget = new CancellationTokenSource(backOff.CallTimeout);
         var ct = budget.Token;
 
-            var client = factory.CreateClient("EcCanada");
-            var bbox = $"{lon - 0.5:F4},{lat - 0.5:F4},{lon + 0.5:F4},{lat + 0.5:F4}";
-            var response = await client.GetAsync($"collections/citypageweather-realtime/items?f=json&lang=en&bbox={bbox}");
+        var client = factory.CreateClient("EcCanada");
+        var bbox = $"{lon - 0.5:F4},{lat - 0.5:F4},{lon + 0.5:F4},{lat + 0.5:F4}";
+        var response = await client.GetAsync($"collections/citypageweather-realtime/items?f=json&lang=en&bbox={bbox}", ct);
 
-            if (!response.IsSuccessStatusCode)
-            {
-                var body = await response.Content.ReadAsStringAsync();
-                logger.LogError("EC Canada forecast API returned {Status} for ({Lat}, {Lon}). Body: {Body}",
-                    (int)response.StatusCode, lat, lon, body);
-                return null;
-            }
-
-            var cities = await response.Content.ReadFromJsonAsync<EcCityPageCollection>();
-            var city = cities?.Features
-                .Where(f => f.Properties.ForecastGroup?.Forecasts.Count > 0)
-                .OrderBy(f => DistanceSq(f.Geometry, lat, lon))
-                .FirstOrDefault();
-
-            if (city is null)
-            {
-                logger.LogWarning("No EC Canada forecast found near ({Lat}, {Lon})", lat, lon);
-                return null;
-            }
-
-            var periods = city.Properties.ForecastGroup!.Forecasts.Take(6).Select(f =>
-            {
-                var wind = f.Winds?.Periods.FirstOrDefault();
-                var temperature = f.Temperatures?.Temperature.FirstOrDefault();
-                return new ForecastPeriod(
-                    Name:          f.Period?.TextForecastName?.En ?? "Unknown",
-                    Temperature:   TemperatureConverter.ToCelsius(temperature?.Value?.En, temperature?.Units?.En),
-                    WindSpeed:     wind?.Speed?.Value?.En, // km/h
-                    WindDirection: WindSpeedConverter.CompassToDegrees(wind?.Direction?.En),
-                    Description:   f.TextSummary?.En
-                );
-            }).ToList();
-
-            var obs = new WeatherObservation(
-                Source:        "weather.gc.ca",
-                Location:      city.Properties.Name?.En ?? $"{lat:F4},{lon:F4}",
-                Temperature:   null,
-                WindSpeed:     null,
-                WindDirection: null,
-                Humidity:      null,
-                Description:   null,
-                ObservedAt:    DateTime.UtcNow,
-                Forecasts:     periods
-            );
-
-            logger.LogInformation("EC Canada forecast fetched for {City}", obs.Location);
-            cache.Set(cacheKey, obs, TimeSpan.FromMinutes(10));
-            return obs;
-        }
-        finally
+        if (!response.IsSuccessStatusCode)
         {
-            fetchLock.Release();
+            var body = await response.Content.ReadAsStringAsync(ct);
+            logger.LogError("EC Canada forecast API returned {Status} for ({Lat}, {Lon}). Body: {Body}",
+                (int)response.StatusCode, lat, lon, body);
+            return null;
         }
+
+        var cities = await response.Content.ReadFromJsonAsync<EcCityPageCollection>(ct);
+        var city = cities?.Features
+            .Where(f => f.Properties.ForecastGroup?.Forecasts.Count > 0)
+            .OrderBy(f => DistanceSq(f.Geometry, lat, lon))
+            .FirstOrDefault();
+
+        if (city is null)
+        {
+            logger.LogWarning("No EC Canada forecast found near ({Lat}, {Lon})", lat, lon);
+            return null;
+        }
+
+        var periods = city.Properties.ForecastGroup!.Forecasts.Take(6).Select(f =>
+        {
+            var wind = f.Winds?.Periods.FirstOrDefault();
+            var temperature = f.Temperatures?.Temperature.FirstOrDefault();
+            return new ForecastPeriod(
+                Name:          f.Period?.TextForecastName?.En ?? "Unknown",
+                Temperature:   TemperatureConverter.ToCelsius(temperature?.Value?.En, temperature?.Units?.En),
+                WindSpeed:     wind?.Speed?.Value?.En, // km/h
+                WindDirection: WindSpeedConverter.CompassToDegrees(wind?.Direction?.En),
+                Description:   f.TextSummary?.En
+            );
+        }).ToList();
+
+        var obs = new WeatherObservation(
+            Source:        Source,
+            Location:      city.Properties.Name?.En ?? $"{lat:F4},{lon:F4}",
+            Temperature:   null,
+            WindSpeed:     null,
+            WindDirection: null,
+            Humidity:      null,
+            Description:   null,
+            ObservedAt:    DateTime.UtcNow,
+            Forecasts:     periods
+        );
+
+        logger.LogInformation("EC Canada forecast fetched for {City}", obs.Location);
+        return obs;
     }
 
     // Squared distance in degrees (lon scaled by cos(lat)) — good enough to rank nearby points.

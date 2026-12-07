@@ -86,7 +86,7 @@ public class NwsStationSelectionTests
     {
         using var cache = new MemoryCache(new MemoryCacheOptions());
         using var client = new HttpClient(new Handler(zoneJson)) { BaseAddress = new Uri("https://api.weather.gov/") };
-        var provider = new NwsProvider(new Factory(client), cache, NullLogger<NwsProvider>.Instance);
+        var provider = new NwsProvider(new Factory(client), cache, TestBackOff.Create(cache), NullLogger<NwsProvider>.Instance);
 
         var result = await provider.GetCurrentAsync(Lat, Lon);
         Assert.NotNull(result);
