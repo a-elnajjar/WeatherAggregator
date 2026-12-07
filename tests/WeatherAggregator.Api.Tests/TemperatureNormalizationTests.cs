@@ -30,7 +30,7 @@ public class TemperatureNormalizationTests
         using var client = CreateNwsClient(
             """{"properties":{"temperature":{"value":68,"unitCode":"wmoUnit:degF"}}}""",
             forecast);
-        var provider = new NwsProvider(new TestHttpClientFactory(client), cache, NullLogger<NwsProvider>.Instance);
+        var provider = new NwsProvider(new TestHttpClientFactory(client), cache, TestBackOff.Create(cache), NullLogger<NwsProvider>.Instance);
 
         var observation = await provider.GetCurrentAsync(40.7128, -74.0060);
         var result = await provider.GetForecastAsync(40.7128, -74.0060);
@@ -57,7 +57,7 @@ public class TemperatureNormalizationTests
         using var client = CreateNwsClient(
             """{"properties":{"temperature":{"value":10,"unitCode":"wmoUnit:degC"}}}""",
             forecast);
-        var provider = new NwsProvider(new TestHttpClientFactory(client), cache, NullLogger<NwsProvider>.Instance);
+        var provider = new NwsProvider(new TestHttpClientFactory(client), cache, TestBackOff.Create(cache), NullLogger<NwsProvider>.Instance);
 
         await Assert.ThrowsAsync<InvalidDataException>(() => provider.GetCurrentAsync(40.7128, -74.0060));
     }
@@ -85,7 +85,7 @@ public class TemperatureNormalizationTests
             ["/collections/swob-realtime/items"] = current,
             ["/collections/citypageweather-realtime/items"] = forecast
         })) { BaseAddress = new Uri("https://api.weather.gc.ca/") };
-        var provider = new EnvCanadaProvider(new TestHttpClientFactory(client), cache, NullLogger<EnvCanadaProvider>.Instance);
+        var provider = new EnvCanadaProvider(new TestHttpClientFactory(client), cache, TestBackOff.Create(cache), NullLogger<EnvCanadaProvider>.Instance);
 
         var observation = await provider.GetCurrentAsync(45.4215, -75.6972);
         var result = await provider.GetForecastAsync(45.4215, -75.6972);

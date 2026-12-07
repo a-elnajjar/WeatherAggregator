@@ -2,7 +2,9 @@ using WeatherAggregator.Services;
 using Asp.Versioning;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
+using Polly;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using WeatherAggregator.Swagger;
 using WeatherAggregator.Versioning;
@@ -11,11 +13,27 @@ using WeatherAggregator.Versioning;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Upstream back-off limits (feature 001). Invalid values stop startup with a clear message.
+builder.Services.AddOptions<UpstreamBackOffOptions>()
+    .Bind(builder.Configuration.GetSection(UpstreamBackOffOptions.SectionName))
+    .ValidateDataAnnotations()
+    .Validate(o => o.CooldownMaxSeconds >= o.CooldownStartSeconds,
+        "UpstreamBackOff:CooldownMaxSeconds must be at least UpstreamBackOff:CooldownStartSeconds.")
+    .ValidateOnStart();
+
+builder.Services.AddSingleton(TimeProvider.System);
+
+// Timeout-only resilience: no retries and no circuit breaker here (features 003 and 004).
 builder.Services.AddHttpClient("NWS", client =>
 {
     client.BaseAddress = new Uri("https://api.weather.gov/");
     client.DefaultRequestHeaders.Add("User-Agent", "WeatherApp/1.0 (you@example.com)");
     client.DefaultRequestHeaders.Add("Accept", "application/geo+json");
+})
+.AddResilienceHandler("upstream-timeout", (pipeline, context) =>
+{
+    var limits = context.ServiceProvider.GetRequiredService<IOptions<UpstreamBackOffOptions>>().Value;
+    pipeline.AddTimeout(TimeSpan.FromSeconds(limits.CallTimeoutSeconds));
 });
 
 builder.Services.AddMemoryCache();
@@ -23,7 +41,13 @@ builder.Services.AddHttpClient("EcCanada", client =>
 {
     client.BaseAddress = new Uri("https://api.weather.gc.ca/");
     client.DefaultRequestHeaders.Add("Accept", "application/json");
+})
+.AddResilienceHandler("upstream-timeout", (pipeline, context) =>
+{
+    var limits = context.ServiceProvider.GetRequiredService<IOptions<UpstreamBackOffOptions>>().Value;
+    pipeline.AddTimeout(TimeSpan.FromSeconds(limits.CallTimeoutSeconds));
 });
+builder.Services.AddSingleton<UpstreamBackOff>();
 builder.Services.AddSingleton<INwsProvider, NwsProvider>();
 builder.Services.AddSingleton<IEnvCanadaProvider, EnvCanadaProvider>();
 builder.Services.AddScoped<IWeatherService, WeatherService>();

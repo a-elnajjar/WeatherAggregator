@@ -27,7 +27,7 @@ public class NwsCurrentWeatherTests
 
         using var cache = new MemoryCache(new MemoryCacheOptions());
         using var client = CreateClient(observation);
-        var provider = new NwsProvider(new TestHttpClientFactory(client), cache, NullLogger<NwsProvider>.Instance);
+        var provider = new NwsProvider(new TestHttpClientFactory(client), cache, TestBackOff.Create(cache), NullLogger<NwsProvider>.Instance);
         var service = new WeatherService(provider, new UnusedEnvCanadaProvider(), NullLogger<WeatherService>.Instance);
 
         var result = await service.GetCurrentAsync("us", 40.7128, -74.0060);
@@ -58,7 +58,7 @@ public class NwsCurrentWeatherTests
 
         using var cache = new MemoryCache(new MemoryCacheOptions());
         using var client = CreateClient(observation);
-        var provider = new NwsProvider(new TestHttpClientFactory(client), cache, NullLogger<NwsProvider>.Instance);
+        var provider = new NwsProvider(new TestHttpClientFactory(client), cache, TestBackOff.Create(cache), NullLogger<NwsProvider>.Instance);
         var service = new WeatherService(provider, new UnusedEnvCanadaProvider(), NullLogger<WeatherService>.Instance);
 
         var result = await service.GetCurrentAsync("us", 40.7128, -74.0060);

@@ -29,6 +29,10 @@ public class WeatherService : IWeatherService
             };
             return result?.ToCurrentDto();
         }
+        catch (SourceCoolingDownException)
+        {
+            throw; // the controller turns this into a 503 with Retry-After
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to get current weather for ({Lat}, {Lon})", lat, lon);
@@ -47,6 +51,10 @@ public class WeatherService : IWeatherService
                 _                => null
             };
             return result?.ToForecastDto();
+        }
+        catch (SourceCoolingDownException)
+        {
+            throw; // the controller turns this into a 503 with Retry-After
         }
         catch (Exception ex)
         {

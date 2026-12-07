@@ -27,11 +27,18 @@ public class WeatherController : ControllerBase
         if (!IsValidCoordinate(lat, lon))
             return BadRequest("Latitude must be between -90 and 90, longitude between -180 and 180");
 
-        var result = await weather.GetCurrentAsync(country, lat, lon);
-        if (result is null)
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, "Weather source unavailable");
+        try
+        {
+            var result = await weather.GetCurrentAsync(country, lat, lon);
+            if (result is null)
+                return UnavailableResponse();
 
-        return Ok(result);
+            return Ok(result);
+        }
+        catch (SourceCoolingDownException ex)
+        {
+            return CoolingDownResponse(ex);
+        }
     }
 
     [HttpGet("forecast")]
@@ -42,12 +49,28 @@ public class WeatherController : ControllerBase
         if (!IsValidCoordinate(lat, lon))
             return BadRequest("Latitude must be between -90 and 90, longitude between -180 and 180");
 
-        var result = await weather.GetForecastAsync(country, lat, lon);
-        if (result is null)
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, "Weather source unavailable");
+        try
+        {
+            var result = await weather.GetForecastAsync(country, lat, lon);
+            if (result is null)
+                return UnavailableResponse();
 
+            return Ok(result);
+        }
+        catch (SourceCoolingDownException ex)
+        {
+            return CoolingDownResponse(ex);
+        }
+    }
 
-        return Ok(result);
+    private IActionResult UnavailableResponse() =>
+        StatusCode(StatusCodes.Status503ServiceUnavailable, "Weather source unavailable");
+
+    // Same 503 body as before, plus Retry-After (contracts/weather-api-v1.md): whole seconds, rounded up, at least 1.
+    private IActionResult CoolingDownResponse(SourceCoolingDownException ex)
+    {
+        Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(ex.RemainingSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return UnavailableResponse();
     }
 
     private static bool IsValidCoordinate(double lat, double lon)
