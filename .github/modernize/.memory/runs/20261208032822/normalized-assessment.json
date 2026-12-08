@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "github-copilot-modernization/normalized-assessment",
+  "metadata": {
+    "id": "20261208032822",
+    "runId": "20261208032822",
+    "generatedAt": "2026-12-08T03:28:31.268Z",
+    "analysisStartTime": "2026-12-08T03:28:22.313Z",
+    "analysisEndTime": "2026-12-08T03:28:31.268Z",
+    "status": "completed",
+    "domains": [
+      "cloud-readiness"
+    ],
+    "language": "dotnet",
+    "intent": {
+      "version": 1,
+      "captured_at": "2026-12-08T03:28:22.313Z",
+      "language": "dotnet",
+      "selected_groups": [
+        "cloud-readiness"
+      ],
+      "analysis_coverage": "issue-only",
+      "coverage_source": "default"
+    },
+    "totalFindings": 0,
+    "totalActionableFindings": 0,
+    "totalTrackedFindings": 0
+  },
+  "categories": [],
+  "findings": [],
+  "security": []
+}
