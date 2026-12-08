@@ -1,0 +1,7 @@
+version: 1
+captured_at: "2026-12-08T03:28:22.313Z"
+language: "dotnet"
+selected_groups:
+  - "cloud-readiness"
+analysis_coverage: "issue-only"
+coverage_source: "default"

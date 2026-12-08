@@ -66,6 +66,13 @@ for that location for a cooldown period. Requests during the cooldown return HTT
 immediately, with a `Retry-After` header giving the number of seconds to wait (whole
 seconds, at least 1). Cached results are still served during an outage.
 
+When a source asks the API to slow down (HTTP 429, or HTTP 503 with `Retry-After`),
+all calls to that source are paused for every location; the other source is not
+affected. The pause lasts the stated wait, up to `CooldownMaxSeconds`. Without a
+usable wait it starts at `CooldownStartSeconds` and doubles with each consecutive
+pause. During a pause, cached results are still served and other requests get HTTP
+503 with `Retry-After`.
+
 ### Upstream back-off settings
 
 The limits live in the `UpstreamBackOff` section of `appsettings.json`. They can be

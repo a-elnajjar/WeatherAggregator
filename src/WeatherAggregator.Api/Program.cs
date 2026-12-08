@@ -24,12 +24,15 @@ builder.Services.AddOptions<UpstreamBackOffOptions>()
 builder.Services.AddSingleton(TimeProvider.System);
 
 // Timeout-only resilience: no retries and no circuit breaker here (features 003 and 004).
+// ThrottleSignalHandler pauses a source that asks us to slow down (feature 002).
 builder.Services.AddHttpClient("NWS", client =>
 {
     client.BaseAddress = new Uri("https://api.weather.gov/");
     client.DefaultRequestHeaders.Add("User-Agent", "WeatherApp/1.0 (you@example.com)");
     client.DefaultRequestHeaders.Add("Accept", "application/geo+json");
 })
+.AddHttpMessageHandler(services => new ThrottleSignalHandler(
+    services.GetRequiredService<UpstreamBackOff>(), "weather.gov"))
 .AddResilienceHandler("upstream-timeout", (pipeline, context) =>
 {
     var limits = context.ServiceProvider.GetRequiredService<IOptions<UpstreamBackOffOptions>>().Value;
@@ -42,6 +45,8 @@ builder.Services.AddHttpClient("EcCanada", client =>
     client.BaseAddress = new Uri("https://api.weather.gc.ca/");
     client.DefaultRequestHeaders.Add("Accept", "application/json");
 })
+.AddHttpMessageHandler(services => new ThrottleSignalHandler(
+    services.GetRequiredService<UpstreamBackOff>(), "weather.gc.ca"))
 .AddResilienceHandler("upstream-timeout", (pipeline, context) =>
 {
     var limits = context.ServiceProvider.GetRequiredService<IOptions<UpstreamBackOffOptions>>().Value;
